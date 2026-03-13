@@ -12,7 +12,7 @@ public:
 	DatabaseAccess() = default;
 	virtual ~DatabaseAccess() = default;
 
-	void open() const;
+	bool open() override;
 
 	// album related
 	const std::list<Album> getAlbums() override;
@@ -55,6 +55,8 @@ public:
 private:
 	std::list<Album> m_albums;
 	std::list<User> m_users;
+
+	sqlite3* db;
 
 	auto getAlbumIfExists(const std::string& albumName);
 
