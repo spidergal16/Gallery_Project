@@ -10,9 +10,7 @@ class DatabaseAccess : public IDataAccess
 
 public:
 	DatabaseAccess() = default;
-	virtual ~DatabaseAccess() = default;
-
-	bool open() override;
+	virtual ~DatabaseAccess() = default;	
 
 	// album related
 	const std::list<Album> getAlbums() override;
@@ -49,7 +47,7 @@ public:
 	std::list<Picture> getTaggedPicturesOfUser(const User& user) override;
 
 	bool open() override;
-	void close() override {};
+	void close() override;
 	void clear() override;
 
 private:

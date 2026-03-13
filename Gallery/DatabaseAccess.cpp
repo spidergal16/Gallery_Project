@@ -49,3 +49,15 @@ bool DatabaseAccess::open()
 		}
 	}
 }
+
+void DatabaseAccess::close()
+{
+	sqlite3_close(db);
+	db = nullptr;
+}
+
+void DatabaseAccess::clear()
+{
+	m_users.clear();
+	m_albums.clear();
+}
