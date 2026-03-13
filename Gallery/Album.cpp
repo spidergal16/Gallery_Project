@@ -145,6 +145,7 @@ std::ostream& operator<<(std::ostream& strOut, const Album& album)
 {
 	strOut << "[" << album.m_name << "] - created by user@"
 		<< const_cast<Album&>(album).getOwnerId()
+		<< ' '
 		<< const_cast<Album&>(album).getCreationDate() << std::endl;
 	
 	return strOut;
