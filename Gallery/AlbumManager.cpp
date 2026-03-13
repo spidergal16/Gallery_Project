@@ -310,6 +310,13 @@ void AlbumManager::removeUser()
 	}
 
 	m_dataAccess.deleteUser(user);
+
+	const std::list<Album>& albums = m_dataAccess.getAlbumsOfUser(user);
+
+	for (const auto& album : albums) {
+		m_dataAccess.deleteAlbum(album.getName(), userId);
+	}
+	
 	std::cout << "User @" << userId << " deleted successfully." << std::endl;
 }
 
