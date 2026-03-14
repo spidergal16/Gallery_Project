@@ -51,9 +51,6 @@ public:
 	void clear() override;
 
 private:
-	std::list<Album> m_albums;
-	std::list<User> m_users;
-
 	sqlite3* db;
 
 	auto getAlbumIfExists(const std::string& albumName);
