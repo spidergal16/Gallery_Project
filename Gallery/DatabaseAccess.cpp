@@ -61,3 +61,22 @@ void DatabaseAccess::clear()
 	m_users.clear();
 	m_albums.clear();
 }
+
+void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
+{
+	auto result = getAlbumIfExists(albumName);
+
+	(*result).tagUserInPicture(userId, pictureName);
+
+	Picture pic = (*result).getPicture(pictureName);
+	int picId = pic.getId();
+
+	std::string sqlStatement1 = "INSERT INTO TAGS (PICTURE_ID, USER_ID) VALUES (" + std::to_string(picId) + ", " + std::to_string(userId) + ");";
+
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+}
