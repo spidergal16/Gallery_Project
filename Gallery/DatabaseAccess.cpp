@@ -71,6 +71,7 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 	Picture pic = (*result).getPicture(pictureName);
 	int picId = pic.getId();
 
+	// SQL Statement to add a tag
 	std::string sqlStatement1 = "INSERT INTO TAGS (PICTURE_ID, USER_ID) VALUES (" + std::to_string(picId) + ", " + std::to_string(userId) + ");";
 
 	char** errMessage = nullptr;
@@ -90,8 +91,10 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	Picture pic = (*result).getPicture(pictureName);
 	int picId = pic.getId();
 
+	// SQL Statement to delete the tag.
 	std::string sqlStatement1 = "DELETE FROM TAGS WHERE PICTURE_ID = " + std::to_string(picId) + " AND USER_ID = " + std::to_string(userId) + ";";
 
+	// Send the SQL statement.
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
