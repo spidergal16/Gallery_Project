@@ -82,6 +82,22 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 	}
 }
 
+void DatabaseAccess::createUser(User& user)
+{
+	m_users.push_back(user);
+
+	// Statement to add user
+	std::string sqlStatement1 = "INSERT INTO USERS VALUES (" + std::to_string(user.getId()) + user.getName() + ");";
+
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+}
+
 void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
 {
 	auto result = getAlbumIfExists(albumName);
@@ -100,4 +116,5 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
+	}
 }
