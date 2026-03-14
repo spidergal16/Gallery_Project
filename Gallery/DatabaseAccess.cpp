@@ -98,6 +98,31 @@ void DatabaseAccess::createUser(User& user)
 
 }
 
+void DatabaseAccess::deleteUser(const User& user)
+{
+	if (doesUserExists(user.getId())) 
+	{
+		// Delete user from the user list.
+		for (auto iter = m_users.begin(); iter != m_users.end(); ++iter) 
+		{
+			if (*iter == user) {
+				iter = m_users.erase(iter);
+				return;
+			}
+		}
+
+		// Statement to delete user.
+		std::string sqlStatement1 = "DELETE FROM USERS WHERE ID = " + std::to_string(user.getId()) + ";";
+		
+		char** errMessage = nullptr;
+		int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+		if (res != SQLITE_OK)
+		{
+			throw std::exception("Error with SQL statement");
+		}
+	}
+}
+
 void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
 {
 	auto result = getAlbumIfExists(albumName);
