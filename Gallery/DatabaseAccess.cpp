@@ -80,3 +80,21 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 		throw std::exception("Error with SQL statement");
 	}
 }
+
+void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
+{
+	auto result = getAlbumIfExists(albumName);
+
+	(*result).untagUserInPicture(userId, pictureName);
+
+	Picture pic = (*result).getPicture(pictureName);
+	int picId = pic.getId();
+
+	std::string sqlStatement1 = "DELETE FROM TAGS WHERE PICTURE_ID = " + std::to_string(picId) + " AND USER_ID = " + std::to_string(userId) + ";";
+
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+}
