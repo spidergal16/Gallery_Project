@@ -1,5 +1,4 @@
 #include "DatabaseAccess.h"
-
 #include <string>
 #include <io.h>
 
@@ -52,89 +51,89 @@ void DatabaseAccess::clear()
 	}
 }
 
-void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
-{
-	Album* result = getAlbumIfExists(albumName);
+//void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
+//{
+//	//Album* result = getAlbumIfExists(albumName);
+//
+//	//result->tagUserInPicture(userId, pictureName);
+//
+//	//Picture pic = result->getPicture(pictureName);
+//	//int picId = pic.getId();
+//
+//	//// SQL Statement to add a tag
+//	//std::string sqlStatement1 = "INSERT INTO TAGS (PICTURE_ID, USER_ID) VALUES (" + std::to_string(picId) + ", " + std::to_string(userId) + ");";
+//
+//	//char** errMessage = nullptr;
+//	//int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+//	//if (res != SQLITE_OK)
+//	//{
+//	//	throw std::exception("Error with SQL statement");
+//	//}
+//}
+//
+//void DatabaseAccess::createUser(User& user)
+//{
+//	// Statement to add user
+//	std::string sqlStatement1 = "INSERT INTO USERS VALUES (" + std::to_string(user.getId()) + user.getName() + ");";
+//
+//	char** errMessage = nullptr;
+//	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+//	if (res != SQLITE_OK)
+//	{
+//		throw std::exception("Error with SQL statement");
+//	}
+//
+//}
+//
+//void DatabaseAccess::deleteUser(const User& user)
+//{
+//	if (doesUserExists(user.getId())) 
+//	{
+//		// Statement to delete user.
+//		std::string sqlStatement1 = "DELETE FROM USERS WHERE ID = " + std::to_string(user.getId()) + ";";
+//		
+//		char** errMessage = nullptr;
+//		int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+//		if (res != SQLITE_OK)
+//		{
+//			throw std::exception("Error with SQL statement");
+//		}
+//	}
+//}
 
-	result->tagUserInPicture(userId, pictureName);
+//void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
+//{
+	//Album result = getAlbumIfExists(albumName);
 
-	Picture pic = result->getPicture(pictureName);
-	int picId = pic.getId();
+	////(*result).untagUserInPicture(userId, pictureName);
 
-	// SQL Statement to add a tag
-	std::string sqlStatement1 = "INSERT INTO TAGS (PICTURE_ID, USER_ID) VALUES (" + std::to_string(picId) + ", " + std::to_string(userId) + ");";
+	//Picture pic = (result).getPicture(pictureName);
+	//int picId = pic.getId();
 
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
-	if (res != SQLITE_OK)
-	{
-		throw std::exception("Error with SQL statement");
-	}
-}
+	//// SQL Statement to delete the tag.
+	//std::string sqlStatement1 = "DELETE FROM TAGS WHERE PICTURE_ID = " + std::to_string(picId) + " AND USER_ID = " + std::to_string(userId) + ";";
 
-void DatabaseAccess::createUser(User& user)
-{
-	// Statement to add user
-	std::string sqlStatement1 = "INSERT INTO USERS VALUES (" + std::to_string(user.getId()) + user.getName() + ");";
+	//// Send the SQL statement.
+	//char** errMessage = nullptr;
+	//int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	//if (res != SQLITE_OK)
+	//{
+	//	throw std::exception("Error with SQL statement");
+	//}
+//}
 
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
-	if (res != SQLITE_OK)
-	{
-		throw std::exception("Error with SQL statement");
-	}
-
-}
-
-void DatabaseAccess::deleteUser(const User& user)
-{
-	if (doesUserExists(user.getId())) 
-	{
-		// Statement to delete user.
-		std::string sqlStatement1 = "DELETE FROM USERS WHERE ID = " + std::to_string(user.getId()) + ";";
-		
-		char** errMessage = nullptr;
-		int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
-		if (res != SQLITE_OK)
-		{
-			throw std::exception("Error with SQL statement");
-		}
-	}
-}
-
-void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
-{
-	auto result = getAlbumIfExists(albumName);
-
-	(*result).untagUserInPicture(userId, pictureName);
-
-	Picture pic = (*result).getPicture(pictureName);
-	int picId = pic.getId();
-
-	// SQL Statement to delete the tag.
-	std::string sqlStatement1 = "DELETE FROM TAGS WHERE PICTURE_ID = " + std::to_string(picId) + " AND USER_ID = " + std::to_string(userId) + ";";
-
-	// Send the SQL statement.
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
-	if (res != SQLITE_OK)
-	{
-		throw std::exception("Error with SQL statement");
-	}
-}
-
-const std::list<Album> DatabaseAccess::getAlbums()
-{
-	return m_albums;
-}
-
-const std::list<Album> DatabaseAccess::getAlbumsOfUser(const User& user)
-{
-	std::list<Album> albumsOfUser;
-	for (const auto& album : m_albums) {
-		if (album.getOwnerId() == user.getId()) {
-			albumsOfUser.push_back(album);
-		}
-	}
-	return albumsOfUser;
-}
+//const std::list<Album> DatabaseAccess::getAlbums()
+//{
+//	//return m_albums;
+//}
+//
+//const std::list<Album> DatabaseAccess::getAlbumsOfUser(const User& user)
+//{
+//	//std::list<Album> albumsOfUser;
+//	//for (const auto& album : m_albums) {
+//	//	if (album.getOwnerId() == user.getId()) {
+//	//		albumsOfUser.push_back(album);
+//	//	}
+//	//}
+//	//return albumsOfUser;
+//}
