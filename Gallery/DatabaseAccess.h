@@ -57,6 +57,8 @@ private:
 
 	static int getId(void* data, int argc, char** argv, char** azColName);
 
+	// Callback function that counts the number of records found
+	static int countRecords(void* data, int argc, char** argv, char** azColName);
 
 	Album createDummyAlbum(const User& user);
 	void cleanUserData(const User& userId);
