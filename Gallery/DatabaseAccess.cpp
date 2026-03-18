@@ -51,26 +51,54 @@ void DatabaseAccess::clear()
 	}
 }
 
-//void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
-//{
-//	//Album* result = getAlbumIfExists(albumName);
-//
-//	//result->tagUserInPicture(userId, pictureName);
-//
-//	//Picture pic = result->getPicture(pictureName);
-//	//int picId = pic.getId();
-//
-//	//// SQL Statement to add a tag
-//	//std::string sqlStatement1 = "INSERT INTO TAGS (PICTURE_ID, USER_ID) VALUES (" + std::to_string(picId) + ", " + std::to_string(userId) + ");";
-//
-//	//char** errMessage = nullptr;
-//	//int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
-//	//if (res != SQLITE_OK)
-//	//{
-//	//	throw std::exception("Error with SQL statement");
-//	//}
-//}
-//
+int DatabaseAccess::getId(void* data, int argc, char** argv, char** azColName)
+{
+	int i = 0;
+
+	for (i = 0; i < argc; i++)
+	{
+		if (std::string(azColName[i]) == "ID")
+		{
+			*(int*)data = atoi(argv[i]);
+		}
+	}
+
+	return 0;
+}
+
+void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
+{
+
+	int picId = 0;
+	int albumId = 0;
+
+	std::string selectAlbumSql = "SELECT ID FROM ALBUMS WHERE NAME = " + albumName + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectAlbumSql.c_str(), getId, &albumId, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = " + pictureName + " AND ALBUM_ID = " + std::to_string(albumId) + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	// SQL Statement to add a tag
+	std::string sqlStatement1 = "INSERT INTO TAGS (PICTURE_ID, USER_ID) VALUES (" + std::to_string(picId) + ", " + std::to_string(userId) + ");";
+
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+}
+
 //void DatabaseAccess::createUser(User& user)
 //{
 //	// Statement to add user

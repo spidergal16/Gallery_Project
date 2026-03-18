@@ -55,6 +55,9 @@ private:
 
 	auto getAlbumIfExists(const std::string& albumName);
 
+	static int getId(void* data, int argc, char** argv, char** azColName);
+
+
 	Album createDummyAlbum(const User& user);
 	void cleanUserData(const User& userId);
 };
