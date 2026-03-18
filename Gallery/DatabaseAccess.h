@@ -13,7 +13,7 @@ public:
 	virtual ~DatabaseAccess() = default;	
 
 	// album related
-	//const std::list<Album> getAlbums() override;
+	const std::list<Album> getAlbums() override;
 	//const std::list<Album> getAlbumsOfUser(const User& user) override;
 	//void createAlbum(const Album& album) override;
 	//void deleteAlbum(const std::string& albumName, int userId) override;
@@ -59,6 +59,8 @@ private:
 
 	// Callback function that counts the number of records found
 	static int countRecords(void* data, int argc, char** argv, char** azColName);
+
+	static int callbackCreateAlbums(void* data, int argc, char** argv, char** azColName);
 
 	Album createDummyAlbum(const User& user);
 	//void cleanUserData(const User& userId);

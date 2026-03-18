@@ -73,6 +73,35 @@ int DatabaseAccess::countRecords(void* data, int argc, char** argv, char** azCol
 	return 0;
 }
 
+int DatabaseAccess::callbackCreateAlbums(void* data, int argc, char** argv, char** azColName)
+{
+	int i = 0;
+
+	for (i = 0; i < argc; i++)
+	{
+		Album album = Album();
+
+		if (std::string(azColName[i]) == "NAME")
+		{
+			album.setName(std::string(argv[i]));
+		}
+
+		else if (std::string(azColName[i]) == "USER_ID")
+		{
+			album.setOwner(atoi(argv[i]));
+		}
+
+		else if (std::string(azColName[i]) == "CREATION_DATE")
+		{
+			album.setCreationDate(argv[i]);
+		}
+
+		((std::list<Album>*)(data))->push_back(album);
+	}
+
+	return 0;
+}
+
 void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
 {
 	int picId = 0;
@@ -187,23 +216,19 @@ bool DatabaseAccess::doesUserExists(int userId)
 	return count > 0;
 }
 
-//}
+const std::list<Album> DatabaseAccess::getAlbums()
+{
+	std::list<Album> m_albums;
 
-//const std::list<Album> DatabaseAccess::getAlbums()
-//{
-//	//return m_albums;
-//}
-//
-//const std::list<Album> DatabaseAccess::getAlbumsOfUser(const User& user)
-//{
-//	//std::list<Album> albumsOfUser;
-//	//for (const auto& album : m_albums) {
-//	//	if (album.getOwnerId() == user.getId()) {
-//	//		albumsOfUser.push_back(album);
-//	//	}
-//	//}
-//	//return albumsOfUser;
-//}
+	std::string selectPicSql = "SELECT * FROM ALBUMS;";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateAlbums, &m_albums, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+	
+}
 
 bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId)
 {
