@@ -87,8 +87,8 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 	}
 
 	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = " + pictureName + " AND ALBUM_ID = " + std::to_string(albumId) + ";";
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
+	errMessage = nullptr;
+	res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
@@ -97,8 +97,8 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 	// SQL Statement to add a tag
 	std::string sqlStatement1 = "INSERT INTO TAGS (PICTURE_ID, USER_ID) VALUES (" + std::to_string(picId) + ", " + std::to_string(userId) + ");";
 
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	errMessage = nullptr;
+	res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
@@ -124,15 +124,16 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	}
 
 	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = " + pictureName + " AND ALBUM_ID = " + std::to_string(albumId) + ";";
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
+	errMessage = nullptr;
+	res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
 	}
 
 	std::string deleteSql = "DELETE FROM TAGS WHERE PICTURE_ID = " + std::to_string(picId) + " AND USER_ID = " + std::to_string(userId) + ";";
-	int res = sqlite3_exec(db, deleteSql.c_str(), nullptr, nullptr, errMessage);
+	errMessage = nullptr;
+	res = sqlite3_exec(db, deleteSql.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
