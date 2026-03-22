@@ -51,6 +51,21 @@ void DatabaseAccess::clear()
 	}
 }
 
+const std::list<User> DatabaseAccess::getUsers()
+{
+	std::list<User> m_users;
+
+	std::string selectPicSql = "SELECT * FROM USERS;";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateUsers, &m_users, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	return m_users;	
+}
+
 int DatabaseAccess::getId(void* data, int argc, char** argv, char** azColName)
 {
 	int i = 0;
@@ -97,6 +112,33 @@ int DatabaseAccess::callbackCreateAlbums(void* data, int argc, char** argv, char
 		}
 
 		((std::list<Album>*)(data))->push_back(album);
+	}
+
+	return 0;
+}
+
+int DatabaseAccess::callbackCreateUsers(void* data, int argc, char** argv, char** azColName)
+{
+	int i = 0;
+
+	for (i = 0; i < argc; i++)
+	{
+		int id = 0;
+		std::string name;	
+
+		if (std::string(azColName[i]) == "ID")
+		{
+			id = atoi(argv[i]);
+		}
+
+		else if (std::string(azColName[i]) == "NAME")
+		{
+			name = std::string(argv[i]);
+		}		
+
+		User user = User(id, name);
+
+		((std::list<User>*)(data))->push_back(user);
 	}
 
 	return 0;
@@ -226,6 +268,19 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
+	}
+}
+
+void DatabaseAccess::printUsers()
+{
+	std::list<User> m_users = getUsers();
+
+	// Print the user list
+	std::cout << "Users list:" << std::endl;
+	std::cout << "-----------" << std::endl;
+	for (const auto& user : m_users) 
+	{
+		std::cout << user << std::endl;
 	}
 }
 

@@ -29,7 +29,7 @@ public:
 	void untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
 
 	// user related
-	//void printUsers() override;
+	void printUsers() override;
 	void createUser(User& user) override;
 	void deleteUser(const User& user) override;
 	bool doesUserExists(int userId) override;
@@ -53,12 +53,17 @@ public:
 private:
 	sqlite3* db;
 
+	const std::list<User> getUsers();
+
+	// Callback functions
 	static int getId(void* data, int argc, char** argv, char** azColName);
 
 	// Callback function that counts the number of records found
 	static int countRecords(void* data, int argc, char** argv, char** azColName);
 
 	static int callbackCreateAlbums(void* data, int argc, char** argv, char** azColName);
+
+	static int callbackCreateUsers(void* data, int argc, char** argv, char** azColName);
 
 	Album createDummyAlbum(const User& user);
 	//void cleanUserData(const User& userId);
