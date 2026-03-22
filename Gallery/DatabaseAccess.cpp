@@ -172,7 +172,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 void DatabaseAccess::createUser(User& user)
 {
 	// Statement to add user
-	std::string sqlStatement1 = "INSERT INTO USERS (ID, NAME) VALUES (" + std::to_string(user.getId()) + user.getName() + ");";
+	std::string sqlStatement1 = "INSERT INTO USERS (ID, NAME) VALUES (" + std::to_string(user.getId()) + ", " + user.getName() + ");";
 
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
@@ -245,6 +245,23 @@ const std::list<Album> DatabaseAccess::getAlbumsOfUser(const User& user)
 	}
 
 	return m_albums;
+}
+
+void DatabaseAccess::createAlbum(const Album& album)
+{
+	std::string albumName = album.getName();
+	int userId = album.getOwnerId();
+	std::string creationDate = album.getCreationDate();
+
+	// Statement to add user
+	std::string sqlStatement1 = "INSERT INTO USERS (NAME, USER_ID, CREATION_DATE) VALUES (" + albumName + ", " + std::to_string(userId) + ", " + creationDate + ");";
+
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
 }
 
 bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId)
