@@ -104,6 +104,7 @@ int DatabaseAccess::callbackCreateAlbums(void* data, int argc, char** argv, char
 
 void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const Picture& picture)
 {
+	// Get album id
 	Album album = openAlbum(albumName);
 	int albumId = 0;
 
@@ -131,6 +132,34 @@ void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const
 	{
 		throw std::exception("Error with SQL statement");
 	}
+}
+
+void DatabaseAccess::removePictureFromAlbumByName(const std::string& albumName, const std::string& pictureName)
+{
+	// Get album id
+	Album album = openAlbum(albumName);
+	int albumId = 0;
+
+	std::string getIdStatement = "SELECT ID FROM ALBUMS WHERE NAME = " + albumName + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, getIdStatement.c_str(), getId, &albumId, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	closeAlbum(album);
+
+	// Statement to delete the picture.
+	std::string sqlStatement1 = "DELETE FROM PICTURES WHERE NAME = " + pictureName + " AND ALBUM_ID = " + std::to_string(albumId) + ";";
+
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
 }
 
 void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
