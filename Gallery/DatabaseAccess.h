@@ -19,7 +19,7 @@ public:
 	void deleteAlbum(const std::string& albumName, int userId) override;
 	bool doesAlbumExists(const std::string& albumName, int userId) override;
 	Album openAlbum(const std::string& albumName) override;
-	//void closeAlbum(Album& pAlbum) override;
+	void closeAlbum(Album& pAlbum) override;
 	//void printAlbums() override;
 
 	// picture related

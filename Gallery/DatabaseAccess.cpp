@@ -316,3 +316,8 @@ Album DatabaseAccess::openAlbum(const std::string& albumName)
 
 	return m_albums.front();
 }
+
+void DatabaseAccess::closeAlbum(Album& pAlbum)
+{
+	delete &pAlbum;
+}
