@@ -253,8 +253,26 @@ void DatabaseAccess::createAlbum(const Album& album)
 	int userId = album.getOwnerId();
 	std::string creationDate = album.getCreationDate();
 
-	// Statement to add user
+	// Statement to add album
 	std::string sqlStatement1 = "INSERT INTO USERS (NAME, USER_ID, CREATION_DATE) VALUES (" + albumName + ", " + std::to_string(userId) + ", " + creationDate + ");";
+
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+}
+
+void DatabaseAccess::deleteAlbum(const std::string& albumName, int userId)
+{
+	if (!doesAlbumExists(albumName, userId))
+	{
+		throw std::invalid_argument("Album doesn't exist!");
+	}
+
+	// Statement to delete album.
+	std::string sqlStatement1 = "DELETE FROM ALBUMS WHERE NAME = " + albumName +  " AND USER_ID = " + std::to_string(userId) + ";";
 
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);

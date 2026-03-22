@@ -16,7 +16,7 @@ public:
 	const std::list<Album> getAlbums() override;
 	const std::list<Album> getAlbumsOfUser(const User& user) override;
 	void createAlbum(const Album& album) override;
-	//void deleteAlbum(const std::string& albumName, int userId) override;
+	void deleteAlbum(const std::string& albumName, int userId) override;
 	bool doesAlbumExists(const std::string& albumName, int userId) override;
 	//Album openAlbum(const std::string& albumName) override;
 	//void closeAlbum(Album& pAlbum) override;
