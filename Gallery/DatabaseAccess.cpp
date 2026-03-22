@@ -209,7 +209,7 @@ int DatabaseAccess::callbackGetName(void* data, int argc, char** argv, char** az
 	{
 		if (std::string(azColName[i]) == "NAME")
 		{
-			*(char**)data = argv[i];
+			std::string(data) = argv[i];
 		}
 	}
 
@@ -406,7 +406,7 @@ bool DatabaseAccess::doesUserExists(int userId)
 
 User DatabaseAccess::getUser(int userId)
 {
-	char* userName;	
+	std::string userName;	
 
 	std::string selectUser = "SELECT * FROM USERS WHERE ID = " + std::to_string(userId) + ";";
 	char** errMessage = nullptr;
@@ -416,7 +416,7 @@ User DatabaseAccess::getUser(int userId)
 		throw std::exception("Error with SQL statement");
 	}
 
-	User user = User(userId, std::string(userName));
+	User user = User(userId, userName);
 
 	return user;
 }
@@ -519,6 +519,36 @@ Picture DatabaseAccess::getTopTaggedPicture()
 	}
 
 	return mostTagged;
+}
+
+std::list<Picture> DatabaseAccess::getTaggedPicturesOfUser(const User& user)
+{
+	std::list<Picture> m_pictures;
+
+	std::string selectPicSql = "SELECT PICTURE_ID FROM TAGS WHERE USER_ID = " + user.getId() + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreatePictures, &m_pictures, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	for (auto it = m_pictures.begin(); it != m_pictures.end(); ++it)
+	{
+		std::string picName;
+
+		std::string selectPic = "SELECT * FROM PICTURES WHERE ID = " + std::to_string(it->getId()) + ";";
+		char** errMessage = nullptr;
+		int res = sqlite3_exec(db, selectPic.c_str(), callbackGetName, &picName, errMessage);
+		if (res != SQLITE_OK)
+		{
+			throw std::exception("Error with SQL statement");
+		}
+
+		it->setName(picName);
+	}
+
+	return m_pictures;
 }
 
 const std::list<Album> DatabaseAccess::getAlbums()

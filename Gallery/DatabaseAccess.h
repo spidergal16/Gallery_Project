@@ -44,7 +44,7 @@ public:
 	// queries
 	User getTopTaggedUser() override;
 	Picture getTopTaggedPicture() override;
-	//std::list<Picture> getTaggedPicturesOfUser(const User& user) override;
+	std::list<Picture> getTaggedPicturesOfUser(const User& user) override;
 
 	bool open() override;
 	void close() override ;
