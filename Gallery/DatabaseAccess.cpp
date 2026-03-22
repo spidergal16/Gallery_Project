@@ -296,3 +296,23 @@ bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId)
 
 	return count > 0;
 }
+
+Album DatabaseAccess::openAlbum(const std::string& albumName)
+{
+	std::list<Album> m_albums;	
+
+	std::string selectPicSql = "SELECT * FROM ALBUMS WHERE NAME = " + albumName + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateAlbums, &m_albums, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	if (m_albums.empty())
+	{
+		throw std::invalid_argument("Album doesn't exist!");
+	}
+
+	return m_albums.front();
+}
