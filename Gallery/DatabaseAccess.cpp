@@ -409,6 +409,17 @@ int DatabaseAccess::countTagsOfUser(const User& user)
 	return recordsNumber;
 }
 
+float DatabaseAccess::averageTagsPerAlbumOfUser(const User& user)
+{
+	int albumsTaggedCount = countAlbumsTaggedOfUser(user);
+
+	if (0 == albumsTaggedCount) {
+		return 0;
+	}
+
+	return static_cast<float>(countTagsOfUser(user)) / albumsTaggedCount;
+}
+
 const std::list<Album> DatabaseAccess::getAlbums()
 {
 	std::list<Album> m_albums;
