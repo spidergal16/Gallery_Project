@@ -39,10 +39,10 @@ public:
 	int countAlbumsOwnedOfUser(const User& user) override;
 	int countAlbumsTaggedOfUser(const User& user) override;
 	int countTagsOfUser(const User& user) override;
-	//float averageTagsPerAlbumOfUser(const User& user) override;
+	float averageTagsPerAlbumOfUser(const User& user) override;
 
 	// queries
-	//User getTopTaggedUser() override;
+	User getTopTaggedUser() override;
 	//Picture getTopTaggedPicture() override;
 	//std::list<Picture> getTaggedPicturesOfUser(const User& user) override;
 

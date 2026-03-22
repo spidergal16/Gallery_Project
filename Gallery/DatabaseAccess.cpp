@@ -420,6 +420,28 @@ float DatabaseAccess::averageTagsPerAlbumOfUser(const User& user)
 	return static_cast<float>(countTagsOfUser(user)) / albumsTaggedCount;
 }
 
+User DatabaseAccess::getTopTaggedUser()
+{
+	int mostTags = 0;
+	int currentTags = 0;
+	
+	User mostTagged = User(0, "");
+	std::list<User> m_users = getUsers();
+
+	for (auto it = m_users.begin(); it != m_users.end(); ++it)
+	{
+		currentTags = countTagsOfUser(*it);
+
+		if (currentTags > mostTags)
+		{
+			mostTagged = User(it->getId(), it->getName());
+			mostTags = currentTags;
+		}
+	}
+
+	return mostTagged;
+}
+
 const std::list<Album> DatabaseAccess::getAlbums()
 {
 	std::list<Album> m_albums;
