@@ -55,15 +55,45 @@ const std::list<User> DatabaseAccess::getUsers()
 {
 	std::list<User> m_users;
 
-	std::string selectPicSql = "SELECT * FROM USERS;";
+	std::string selectUsersSql = "SELECT * FROM USERS;";
 	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateUsers, &m_users, errMessage);
+	int res = sqlite3_exec(db, selectUsersSql.c_str(), callbackCreateUsers, &m_users, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
 	}
 
 	return m_users;	
+}
+
+const std::list<Picture> DatabaseAccess::getPictures()
+{
+	std::list<Picture> m_pictures;
+
+	std::string selectPicSql = "SELECT * FROM PICTURES;";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreatePictures, &m_pictures, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	return m_pictures;
+}
+
+int DatabaseAccess::countTagsOfPicture(const Picture& picture)
+{
+	int recordsNumber = 0;
+
+	std::string selectTags = "SELECT * FROM TAGS WHERE PICTURE_ID = " + std::to_string(picture.getId()) + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectTags.c_str(), countRecords, &recordsNumber, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	return recordsNumber;
 }
 
 int DatabaseAccess::getId(void* data, int argc, char** argv, char** azColName)
@@ -139,6 +169,33 @@ int DatabaseAccess::callbackCreateUsers(void* data, int argc, char** argv, char*
 		User user = User(id, name);
 
 		((std::list<User>*)(data))->push_back(user);
+	}
+
+	return 0;
+}
+
+int DatabaseAccess::callbackCreatePictures(void* data, int argc, char** argv, char** azColName)
+{
+	int i = 0;
+
+	for (i = 0; i < argc; i++)
+	{
+		int id = 0;
+		std::string name;
+
+		if (std::string(azColName[i]) == "ID")
+		{
+			id = atoi(argv[i]);
+		}
+
+		else if (std::string(azColName[i]) == "NAME")
+		{
+			name = std::string(argv[i]);
+		}
+
+		Picture picture = Picture(id, name);
+
+		((std::list<Picture>*)(data))->push_back(picture);
 	}
 
 	return 0;
@@ -435,6 +492,28 @@ User DatabaseAccess::getTopTaggedUser()
 		if (currentTags > mostTags)
 		{
 			mostTagged = User(it->getId(), it->getName());
+			mostTags = currentTags;
+		}
+	}
+
+	return mostTagged;
+}
+
+Picture DatabaseAccess::getTopTaggedPicture()
+{
+	int mostTags = 0;
+	int currentTags = 0;
+
+	Picture mostTagged = Picture(0, "");
+	std::list<Picture> m_pictures = getPictures();
+
+	for (auto it = m_pictures.begin(); it != m_pictures.end(); ++it)
+	{
+		currentTags = countTagsOfPicture(*it);
+
+		if (currentTags > mostTags)
+		{
+			mostTagged = Picture(it->getId(), it->getName());
 			mostTags = currentTags;
 		}
 	}

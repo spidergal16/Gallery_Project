@@ -43,7 +43,7 @@ public:
 
 	// queries
 	User getTopTaggedUser() override;
-	//Picture getTopTaggedPicture() override;
+	Picture getTopTaggedPicture() override;
 	//std::list<Picture> getTaggedPicturesOfUser(const User& user) override;
 
 	bool open() override;
@@ -54,6 +54,8 @@ private:
 	sqlite3* db;
 
 	const std::list<User> getUsers();
+	const std::list<Picture> getPictures();
+	int countTagsOfPicture(const Picture& picture);
 
 	// Callback functions
 	static int getId(void* data, int argc, char** argv, char** azColName);
@@ -61,6 +63,7 @@ private:
 	static int countRecords(void* data, int argc, char** argv, char** azColName);
 	static int callbackCreateAlbums(void* data, int argc, char** argv, char** azColName);
 	static int callbackCreateUsers(void* data, int argc, char** argv, char** azColName);
+	static int callbackCreatePictures(void* data, int argc, char** argv, char** azColName);
 	static int callbackGetName(void* data, int argc, char** argv, char** azColName);
 
 	Album createDummyAlbum(const User& user);
