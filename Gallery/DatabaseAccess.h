@@ -53,8 +53,19 @@ public:
 private:
 	sqlite3* db;
 
-	auto getAlbumIfExists(const std::string& albumName);
+	const std::list<User> getUsers();
+	const std::list<Picture> getPictures();
+	int countTagsOfPicture(const Picture& picture);
+
+	// Callback functions
+	static int getId(void* data, int argc, char** argv, char** azColName);
+	// Callback function that counts the number of records found
+	static int countRecords(void* data, int argc, char** argv, char** azColName);
+	static int callbackCreateAlbums(void* data, int argc, char** argv, char** azColName);
+	static int callbackCreateUsers(void* data, int argc, char** argv, char** azColName);
+	static int callbackCreatePictures(void* data, int argc, char** argv, char** azColName);
+	static int callbackGetName(void* data, int argc, char** argv, char** azColName);
 
 	Album createDummyAlbum(const User& user);
-	void cleanUserData(const User& userId);
+	//void cleanUserData(const User& userId);
 };
