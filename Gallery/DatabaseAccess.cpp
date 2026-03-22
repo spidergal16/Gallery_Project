@@ -364,6 +364,21 @@ User DatabaseAccess::getUser(int userId)
 	return user;
 }
 
+int DatabaseAccess::countAlbumsOwnedOfUser(const User& user)
+{
+	int recordsNumber = 0;
+
+	std::string selectUser = "SELECT * FROM ALBUMS WHERE USER_ID = " + std::to_string(user.getId()) + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectUser.c_str(), countRecords, &recordsNumber, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	return recordsNumber;
+}
+
 const std::list<Album> DatabaseAccess::getAlbums()
 {
 	std::list<Album> m_albums;

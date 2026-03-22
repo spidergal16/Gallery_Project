@@ -36,7 +36,7 @@ public:
 	User getUser(int userId) override;
 
 	// user statistics
-	//int countAlbumsOwnedOfUser(const User& user) override;
+	int countAlbumsOwnedOfUser(const User& user) override;
 	//int countAlbumsTaggedOfUser(const User& user) override;
 	//int countTagsOfUser(const User& user) override;
 	//float averageTagsPerAlbumOfUser(const User& user) override;
