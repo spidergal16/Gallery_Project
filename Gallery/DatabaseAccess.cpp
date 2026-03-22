@@ -102,6 +102,37 @@ int DatabaseAccess::callbackCreateAlbums(void* data, int argc, char** argv, char
 	return 0;
 }
 
+void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const Picture& picture)
+{
+	Album album = openAlbum(albumName);
+	int albumId = 0;
+
+	std::string getIdStatement = "SELECT ID FROM ALBUMS WHERE NAME = " + albumName + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, getIdStatement.c_str(), getId, &albumId, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	closeAlbum(album);
+	
+	int picId = picture.getId();
+	std::string picName = picture.getName();
+	std::string picLocation = picture.getPath();
+	std::string picDate = picture.getCreationDate();
+	
+	
+	std::string insertStatement = "INSERT INTO PICTURES (ID, NAME, LOCATION, CREATION_DATE, ALBUM_ID) VALUES (" + std::to_string(picId) + ", " + picName + ", " + picLocation + ", " + picDate + ", " + std::to_string(albumId) + ");";
+
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, insertStatement.c_str(), nullptr, nullptr, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+}
+
 void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId)
 {
 	int picId = 0;

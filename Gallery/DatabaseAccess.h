@@ -23,7 +23,7 @@ public:
 	void printAlbums() override;
 
 	// picture related
-	//void addPictureToAlbumByName(const std::string& albumName, const Picture& picture) override;
+	void addPictureToAlbumByName(const std::string& albumName, const Picture& picture) override;
 	//void removePictureFromAlbumByName(const std::string& albumName, const std::string& pictureName) override;
 	void tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
 	void untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
@@ -52,8 +52,6 @@ public:
 
 private:
 	sqlite3* db;
-
-	auto getAlbumIfExists(const std::string& albumName);
 
 	static int getId(void* data, int argc, char** argv, char** azColName);
 
