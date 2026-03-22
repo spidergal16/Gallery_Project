@@ -321,3 +321,17 @@ void DatabaseAccess::closeAlbum(Album& pAlbum)
 {
 	delete &pAlbum;
 }
+
+void DatabaseAccess::printAlbums()
+{
+	std::list<Album> m_albums = getAlbums();
+
+	if (m_albums.empty()) {
+		throw std::exception("There are no existing albums.");
+	}
+	std::cout << "Album list:" << std::endl;
+	std::cout << "-----------" << std::endl;
+	for (const Album& album : m_albums) {
+		std::cout << std::setw(5) << "* " << album;
+	}
+}
