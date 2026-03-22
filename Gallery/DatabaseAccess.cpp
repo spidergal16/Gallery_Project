@@ -228,6 +228,23 @@ const std::list<Album> DatabaseAccess::getAlbums()
 		throw std::exception("Error with SQL statement");
 	}
 	
+	return m_albums;
+}
+
+const std::list<Album> DatabaseAccess::getAlbumsOfUser(const User& user)
+{
+	int userId = user.getId();
+	std::list<Album> m_albums;
+
+	std::string selectPicSql = "SELECT * FROM ALBUMS WHERE USER_ID = " + std::to_string(userId) + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateAlbums, &m_albums, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	return m_albums;
 }
 
 bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId)
