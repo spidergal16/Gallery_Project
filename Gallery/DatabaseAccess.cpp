@@ -144,6 +144,22 @@ int DatabaseAccess::callbackCreateUsers(void* data, int argc, char** argv, char*
 	return 0;
 }
 
+int DatabaseAccess::callbackGetName(void* data, int argc, char** argv, char** azColName)
+{
+	int i = 0;
+
+	for (i = 0; i < argc; i++)
+	{
+		if (std::string(azColName[i]) == "NAME")
+		{
+			*(char**)data = argv[i];
+		}
+	}
+
+
+	return 0;
+}
+
 void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const Picture& picture)
 {
 	// Get album id
@@ -320,15 +336,32 @@ bool DatabaseAccess::doesUserExists(int userId)
 {	
 	int count = 0;
 
-	std::string selectPicSql = "SELECT * FROM USERS WHERE ID = " + std::to_string(userId) + ";";
+	std::string sqlStatement = "SELECT * FROM USERS WHERE ID = " + std::to_string(userId) + ";";
 	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, selectPicSql.c_str(), countRecords, &count, errMessage);
+	int res = sqlite3_exec(db, sqlStatement.c_str(), countRecords, &count, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
 	}
 
 	return count > 0;
+}
+
+User DatabaseAccess::getUser(int userId)
+{
+	char* userName;	
+
+	std::string selectUser = "SELECT * FROM USERS WHERE ID = " + std::to_string(userId) + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectUser.c_str(), callbackGetName, &userName, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::exception("Error with SQL statement");
+	}
+
+	User user = User(userId, std::string(userName));
+
+	return user;
 }
 
 const std::list<Album> DatabaseAccess::getAlbums()
@@ -416,9 +449,9 @@ Album DatabaseAccess::openAlbum(const std::string& albumName)
 {
 	std::list<Album> m_albums;	
 
-	std::string selectPicSql = "SELECT * FROM ALBUMS WHERE NAME = " + albumName + ";";
+	std::string sqlStatement = "SELECT * FROM ALBUMS WHERE NAME = " + albumName + ";";
 	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateAlbums, &m_albums, errMessage);
+	int res = sqlite3_exec(db, sqlStatement.c_str(), callbackCreateAlbums, &m_albums, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");

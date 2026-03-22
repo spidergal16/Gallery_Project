@@ -33,7 +33,7 @@ public:
 	void createUser(User& user) override;
 	void deleteUser(const User& user) override;
 	bool doesUserExists(int userId) override;
-	//User getUser(int userId) override;
+	User getUser(int userId) override;
 
 	// user statistics
 	//int countAlbumsOwnedOfUser(const User& user) override;
@@ -57,13 +57,11 @@ private:
 
 	// Callback functions
 	static int getId(void* data, int argc, char** argv, char** azColName);
-
 	// Callback function that counts the number of records found
 	static int countRecords(void* data, int argc, char** argv, char** azColName);
-
 	static int callbackCreateAlbums(void* data, int argc, char** argv, char** azColName);
-
 	static int callbackCreateUsers(void* data, int argc, char** argv, char** azColName);
+	static int callbackGetName(void* data, int argc, char** argv, char** azColName);
 
 	Album createDummyAlbum(const User& user);
 	//void cleanUserData(const User& userId);
