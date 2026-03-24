@@ -209,7 +209,11 @@ int DatabaseAccess::callbackGetName(void* data, int argc, char** argv, char** az
 	{
 		if (std::string(azColName[i]) == "NAME")
 		{
-			std::string(data) = argv[i];
+			std::string dataParam = (char*)data;
+
+			dataParam = argv[i];
+
+			std::string((char*)data) = dataParam;
 		}
 	}
 
@@ -241,8 +245,8 @@ void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const
 	
 	std::string insertStatement = "INSERT INTO PICTURES (ID, NAME, LOCATION, CREATION_DATE, ALBUM_ID) VALUES (" + std::to_string(picId) + ", " + picName + ", " + picLocation + ", " + picDate + ", " + std::to_string(albumId) + ");";
 
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, insertStatement.c_str(), nullptr, nullptr, errMessage);
+	errMessage = nullptr;
+	res = sqlite3_exec(db, insertStatement.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
@@ -268,8 +272,8 @@ void DatabaseAccess::removePictureFromAlbumByName(const std::string& albumName, 
 	// Statement to delete the picture.
 	std::string sqlStatement1 = "DELETE FROM PICTURES WHERE NAME = " + pictureName + " AND ALBUM_ID = " + std::to_string(albumId) + ";";
 
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
+	errMessage = nullptr;
+	res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
@@ -366,7 +370,7 @@ void DatabaseAccess::createUser(User& user)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::exception(std::to_string(res).c_str());
 	}
 
 }
@@ -525,7 +529,7 @@ std::list<Picture> DatabaseAccess::getTaggedPicturesOfUser(const User& user)
 {
 	std::list<Picture> m_pictures;
 
-	std::string selectPicSql = "SELECT PICTURE_ID FROM TAGS WHERE USER_ID = " + user.getId() + ";";
+	std::string selectPicSql = "SELECT PICTURE_ID FROM TAGS WHERE USER_ID = " + std::to_string(user.getId()) + ";";
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreatePictures, &m_pictures, errMessage);
 	if (res != SQLITE_OK)
@@ -538,8 +542,8 @@ std::list<Picture> DatabaseAccess::getTaggedPicturesOfUser(const User& user)
 		std::string picName;
 
 		std::string selectPic = "SELECT * FROM PICTURES WHERE ID = " + std::to_string(it->getId()) + ";";
-		char** errMessage = nullptr;
-		int res = sqlite3_exec(db, selectPic.c_str(), callbackGetName, &picName, errMessage);
+		errMessage = nullptr;
+		res = sqlite3_exec(db, selectPic.c_str(), callbackGetName, &picName, errMessage);
 		if (res != SQLITE_OK)
 		{
 			throw std::exception("Error with SQL statement");
