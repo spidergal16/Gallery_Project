@@ -50,6 +50,13 @@ int main()
 		galleryDB.tagUserInPicture("album3", "pic5", 3);
 		galleryDB.tagUserInPicture("album3", "pic6", 2);
 		galleryDB.tagUserInPicture("album3", "pic6", 1);
+
+		galleryDB.removePictureFromAlbumByName("album3", "pic5");
+		galleryDB.removePictureFromAlbumByName("album3", "pic6");
+
+		galleryDB.deleteAlbum("album3", 3);
+		galleryDB.deleteUser(u3);
+
 	}
 
 	catch (std::exception& e)
