@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include "MemoryAccess.h"
+#include "DatabaseAccess.h"
 #include "AlbumManager.h"
 
 
@@ -31,7 +32,9 @@ int getCommandNumberFromUser()
 int main(void)
 {
 	// initialization data access
-	MemoryAccess dataAccess;
+	DatabaseAccess dataAccess;
+
+	dataAccess.open();
 
 	// initialize album manager
 	AlbumManager albumManager(dataAccess);
