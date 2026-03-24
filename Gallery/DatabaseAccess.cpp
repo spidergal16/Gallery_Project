@@ -593,7 +593,7 @@ void DatabaseAccess::createAlbum(const Album& album)
 	std::string creationDate = album.getCreationDate();
 
 	// Statement to add album
-	std::string sqlStatement1 = "INSERT INTO USERS (NAME, USER_ID, CREATION_DATE) VALUES (\"" + albumName + "\", " + std::to_string(userId) + ", \"" + creationDate + "\");";
+	std::string sqlStatement1 = "INSERT INTO ALBUMS (NAME, USER_ID, CREATION_DATE) VALUES (\"" + albumName + "\", " + std::to_string(userId) + ", \"" + creationDate + "\");";
 
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
