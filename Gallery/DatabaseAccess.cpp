@@ -658,7 +658,7 @@ Album DatabaseAccess::openAlbum(const std::string& albumName)
 
 void DatabaseAccess::closeAlbum(Album& pAlbum)
 {
-	delete &pAlbum;
+	
 }
 
 void DatabaseAccess::printAlbums()
