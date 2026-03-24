@@ -370,7 +370,7 @@ void DatabaseAccess::createUser(User& user)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception(std::to_string(res).c_str());
+		throw std::exception("Error with SQL statement!");
 	}
 
 }
