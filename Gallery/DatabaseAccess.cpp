@@ -227,7 +227,7 @@ void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const
 	Album album = openAlbum(albumName);
 	int albumId = 0;
 
-	std::string getIdStatement = "SELECT ID FROM ALBUMS WHERE NAME = " + albumName + ";";
+	std::string getIdStatement = "SELECT ID FROM ALBUMS WHERE NAME = \"" + albumName + "\";";
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, getIdStatement.c_str(), getId, &albumId, errMessage);
 	if (res != SQLITE_OK)
@@ -243,7 +243,7 @@ void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const
 	std::string picDate = picture.getCreationDate();
 	
 	
-	std::string insertStatement = "INSERT INTO PICTURES (ID, NAME, LOCATION, CREATION_DATE, ALBUM_ID) VALUES (" + std::to_string(picId) + ", " + picName + ", " + picLocation + ", " + picDate + ", " + std::to_string(albumId) + ");";
+	std::string insertStatement = "INSERT INTO PICTURES (ID, NAME, LOCATION, CREATION_DATE, ALBUM_ID) VALUES (" + std::to_string(picId) + ", \"" + picName + "\", \"" + picLocation + "\", \"" + picDate + "\", " + std::to_string(albumId) + ");";
 
 	errMessage = nullptr;
 	res = sqlite3_exec(db, insertStatement.c_str(), nullptr, nullptr, errMessage);
@@ -259,7 +259,7 @@ void DatabaseAccess::removePictureFromAlbumByName(const std::string& albumName, 
 	Album album = openAlbum(albumName);
 	int albumId = 0;
 
-	std::string getIdStatement = "SELECT ID FROM ALBUMS WHERE NAME = " + albumName + ";";
+	std::string getIdStatement = "SELECT ID FROM ALBUMS WHERE NAME = \"" + albumName + "\";";
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, getIdStatement.c_str(), getId, &albumId, errMessage);
 	if (res != SQLITE_OK)
@@ -270,7 +270,7 @@ void DatabaseAccess::removePictureFromAlbumByName(const std::string& albumName, 
 	closeAlbum(album);
 
 	// Statement to delete the picture.
-	std::string sqlStatement1 = "DELETE FROM PICTURES WHERE NAME = " + pictureName + " AND ALBUM_ID = " + std::to_string(albumId) + ";";
+	std::string sqlStatement1 = "DELETE FROM PICTURES WHERE NAME = \"" + pictureName + "\" AND ALBUM_ID = " + std::to_string(albumId) + ";";
 
 	errMessage = nullptr;
 	res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
@@ -286,7 +286,7 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 	int picId = 0;
 	int albumId = 0;
 
-	std::string selectAlbumSql = "SELECT ID FROM ALBUMS WHERE NAME = " + albumName + ";";
+	std::string selectAlbumSql = "SELECT ID FROM ALBUMS WHERE NAME = \"" + albumName + "\";";
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, selectAlbumSql.c_str(), getId, &albumId, errMessage);
 	if (res != SQLITE_OK)
@@ -294,7 +294,7 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 		throw std::exception("Error with SQL statement");
 	}
 
-	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = " + pictureName + " AND ALBUM_ID = " + std::to_string(albumId) + ";";
+	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = \"" + pictureName + "\" AND ALBUM_ID = " + std::to_string(albumId) + ";";
 	errMessage = nullptr;
 	res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
 	if (res != SQLITE_OK)
@@ -323,7 +323,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 		throw std::invalid_argument("Album doesn't exist!");
 	}
 
-	std::string selectAlbumSql = "SELECT ID FROM ALBUMS WHERE NAME = " + albumName + ";";
+	std::string selectAlbumSql = "SELECT ID FROM ALBUMS WHERE NAME = \"" + albumName + "\";";
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, selectAlbumSql.c_str(), getId, &albumId, errMessage);
 	if (res != SQLITE_OK)
@@ -331,7 +331,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 		throw std::exception("Error with SQL statement");
 	}
 
-	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = " + pictureName + " AND ALBUM_ID = " + std::to_string(albumId) + ";";
+	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = \"" + pictureName + "\" AND ALBUM_ID = " + std::to_string(albumId) + ";";
 	errMessage = nullptr;
 	res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
 	if (res != SQLITE_OK)
@@ -364,7 +364,7 @@ void DatabaseAccess::printUsers()
 void DatabaseAccess::createUser(User& user)
 {
 	// Statement to add user
-	std::string sqlStatement1 = "INSERT INTO USERS (ID, NAME) VALUES (" + std::to_string(user.getId()) + ", " + user.getName() + ");";
+	std::string sqlStatement1 = "INSERT INTO USERS (ID, NAME) VALUES (" + std::to_string(user.getId()) + ", \"" + user.getName() + "\");";
 
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
@@ -593,7 +593,7 @@ void DatabaseAccess::createAlbum(const Album& album)
 	std::string creationDate = album.getCreationDate();
 
 	// Statement to add album
-	std::string sqlStatement1 = "INSERT INTO USERS (NAME, USER_ID, CREATION_DATE) VALUES (" + albumName + ", " + std::to_string(userId) + ", " + creationDate + ");";
+	std::string sqlStatement1 = "INSERT INTO USERS (NAME, USER_ID, CREATION_DATE) VALUES (\"" + albumName + "\", " + std::to_string(userId) + ", \"" + creationDate + "\");";
 
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
@@ -611,7 +611,7 @@ void DatabaseAccess::deleteAlbum(const std::string& albumName, int userId)
 	}
 
 	// Statement to delete album.
-	std::string sqlStatement1 = "DELETE FROM ALBUMS WHERE NAME = " + albumName +  " AND USER_ID = " + std::to_string(userId) + ";";
+	std::string sqlStatement1 = "DELETE FROM ALBUMS WHERE NAME = \"" + albumName +  "\" AND USER_ID = " + std::to_string(userId) + ";";
 
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
@@ -625,7 +625,7 @@ bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId)
 {
 	int count = 0;
 
-	std::string selectPicSql = "SELECT * FROM ALBUMS WHERE NAME = " + albumName + " AND USER_ID = " + std::to_string(userId) + ";";
+	std::string selectPicSql = "SELECT * FROM ALBUMS WHERE NAME = \"" + albumName + "\" AND USER_ID = " + std::to_string(userId) + ";";
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, selectPicSql.c_str(), countRecords, &count, errMessage);
 	if (res != SQLITE_OK)
@@ -640,7 +640,7 @@ Album DatabaseAccess::openAlbum(const std::string& albumName)
 {
 	std::list<Album> m_albums;	
 
-	std::string sqlStatement = "SELECT * FROM ALBUMS WHERE NAME = " + albumName + ";";
+	std::string sqlStatement = "SELECT * FROM ALBUMS WHERE NAME = \"" + albumName + "\";";
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement.c_str(), callbackCreateAlbums, &m_albums, errMessage);
 	if (res != SQLITE_OK)
