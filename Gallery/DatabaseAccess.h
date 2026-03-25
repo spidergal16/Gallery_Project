@@ -67,5 +67,5 @@ private:
 	static int callbackGetName(void* data, int argc, char** argv, char** azColName);
 
 	Album createDummyAlbum(const User& user);
-	//void cleanUserData(const User& userId);
+	void cleanUserData(const User& user);
 };
