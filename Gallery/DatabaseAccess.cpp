@@ -382,39 +382,11 @@ void DatabaseAccess::deleteUser(const User& user)
 		throw std::invalid_argument("User doesn't exist!");
 	}
 
-	cleanUserData(user);
-
 	// Statement to delete user.
 	std::string sqlStatement1 = "DELETE FROM USERS WHERE ID = " + std::to_string(user.getId()) + ";";
 		
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
-	if (res != SQLITE_OK)
-	{
-		throw std::exception("Error with SQL statement");
-	}
-}
-
-void DatabaseAccess::cleanUserData(const User& user)
-{
-	if (!doesUserExists(user.getId()))
-	{
-		throw std::invalid_argument("User doesn't exist!");
-	}
-
-	// Statement to delete user data.
-	std::string sqlStatement1 = "DELETE FROM ALBUMS WHERE USER_ID = " + std::to_string(user.getId()) + ";";
-	std::string sqlStatement2 = "DELETE FROM TAGS WHERE USER_ID = " + std::to_string(user.getId()) + ";";
-
-	char** errMessage = nullptr;
-	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
-	if (res != SQLITE_OK)
-	{
-		throw std::exception("Error with SQL statement");
-	}
-
-	errMessage = nullptr;
-	res = sqlite3_exec(db, sqlStatement2.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
 		throw std::exception("Error with SQL statement");
