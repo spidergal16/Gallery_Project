@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
+#include <ctime>
 #include "MemoryAccess.h"
+#include "DatabaseAccess.h"
 #include "AlbumManager.h"
 
 
@@ -28,16 +30,24 @@ int getCommandNumberFromUser()
 	return std::atoi(input.c_str());
 }
 
+void printNameSign()
+{
+	time_t currentDateTime;
+	time(&currentDateTime);
+	std::cout << "Gal Shabtay " << ctime(&currentDateTime) << std::endl;
+}
+
 int main(void)
 {
 	// initialization data access
-	MemoryAccess dataAccess;
+	DatabaseAccess dataAccess;
 
 	// initialize album manager
 	AlbumManager albumManager(dataAccess);
 
-
 	std::string albumName;
+
+	printNameSign();
 	std::cout << "Welcome to Gallery!" << std::endl;
 	std::cout << "===================" << std::endl;
 	std::cout << "Type " << HELP << " to a list of all supported commands" << std::endl;
@@ -52,6 +62,6 @@ int main(void)
 		}
 	} 
 	while (true);
+
+	return 0;
 }
-
-
