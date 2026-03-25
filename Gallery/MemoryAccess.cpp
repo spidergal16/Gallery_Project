@@ -182,8 +182,16 @@ void MemoryAccess::createUser(User& user)
 
 void MemoryAccess::deleteUser(const User& user)
 {
-	if (doesUserExists(user.getId())) {
-	
+	if (doesUserExists(user.getId())) 
+	{
+		std::list<Album> userAlbums = getAlbumsOfUser(user);
+
+		for (auto it = userAlbums.begin(); it != userAlbums.end(); ++it)
+		{
+			m_albums.erase(it);
+		}
+
+
 		for (auto iter = m_users.begin(); iter != m_users.end(); ++iter) {
 			if (*iter == user) {
 				iter = m_users.erase(iter);
