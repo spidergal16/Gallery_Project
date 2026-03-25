@@ -310,6 +310,13 @@ void AlbumManager::removeUser()
 	}
 
 	m_dataAccess.deleteUser(user);
+
+	const std::list<Album>& albums = m_dataAccess.getAlbumsOfUser(user);
+
+	for (const auto& album : albums) {
+		m_dataAccess.deleteAlbum(album.getName(), userId);
+	}
+	
 	std::cout << "User @" << userId << " deleted successfully." << std::endl;
 }
 
@@ -331,7 +338,9 @@ void AlbumManager::userStatistics()
 	std::cout << "user @" << userId << " Statistics:" << std::endl << "--------------------" << std::endl <<
 		"  + Count of Albums Tagged: " << m_dataAccess.countAlbumsTaggedOfUser(user) << std::endl <<
 		"  + Count of Tags: " << m_dataAccess.countTagsOfUser(user) << std::endl <<
-		"  + Avarage Tags per Alboum: " << m_dataAccess.averageTagsPerAlbumOfUser(user) << std::endl;
+		"  + Avarage Tags per Alboum: " << m_dataAccess.averageTagsPerAlbumOfUser(user) << std::endl <<
+		"  + Number of Owned Albums: " << m_dataAccess.getAlbumsOfUser(user).size() << std::endl;
+	
 }
 
 
