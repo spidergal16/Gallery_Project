@@ -69,6 +69,16 @@ Album MemoryAccess::createDummyAlbum(const User& user)
 	return album;
 }
 
+void MemoryAccess::cleanUserData(const User& user)
+{
+	std::list<Album> userAlbums = getAlbumsOfUser(user);
+
+	for (auto it = userAlbums.begin(); it != userAlbums.end(); ++it)
+	{
+		m_albums.erase(it);
+	}
+}
+
 const std::list<Album> MemoryAccess::getAlbums() 
 {
 	return m_albums;
@@ -183,16 +193,9 @@ void MemoryAccess::deleteUser(const User& user)
 {
 	if (doesUserExists(user.getId())) 
 	{
-		std::list<Album> userAlbums = getAlbumsOfUser(user);
-
-		for (auto it = userAlbums.begin(); it != userAlbums.end(); ++it)
-		{
-			m_albums.erase(it);
-		}
-
-
 		for (auto iter = m_users.begin(); iter != m_users.end(); ++iter) {
 			if (*iter == user) {
+				cleanUserData(*iter);
 				iter = m_users.erase(iter);
 				return;
 			}
