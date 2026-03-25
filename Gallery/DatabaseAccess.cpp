@@ -51,7 +51,7 @@ void DatabaseAccess::clear()
 	}
 }
 
-const std::list<User> DatabaseAccess::getUsers()
+const std::list<User> DatabaseAccess::getUsers() const
 {
 	std::list<User> m_users;
 
@@ -66,7 +66,7 @@ const std::list<User> DatabaseAccess::getUsers()
 	return m_users;	
 }
 
-const std::list<Picture> DatabaseAccess::getPictures()
+const std::list<Picture> DatabaseAccess::getPictures() const
 {
 	std::list<Picture> m_pictures;
 
@@ -81,7 +81,7 @@ const std::list<Picture> DatabaseAccess::getPictures()
 	return m_pictures;
 }
 
-int DatabaseAccess::countTagsOfPicture(const Picture& picture)
+int DatabaseAccess::countTagsOfPicture(const Picture& picture) const
 {
 	int recordsNumber = 0;
 
@@ -348,7 +348,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	}
 }
 
-void DatabaseAccess::printUsers()
+void DatabaseAccess::printUsers() const
 {
 	std::list<User> m_users = getUsers();
 
@@ -370,7 +370,7 @@ void DatabaseAccess::createUser(User& user)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception(std::to_string(res).c_str());
+		throw std::exception("Error with SQL statement!");
 	}
 
 }
@@ -393,7 +393,7 @@ void DatabaseAccess::deleteUser(const User& user)
 	}
 }
 
-bool DatabaseAccess::doesUserExists(int userId)
+bool DatabaseAccess::doesUserExists(int userId) const
 {	
 	int count = 0;
 
@@ -408,7 +408,7 @@ bool DatabaseAccess::doesUserExists(int userId)
 	return count > 0;
 }
 
-User DatabaseAccess::getUser(int userId)
+User DatabaseAccess::getUser(int userId) const
 {
 	std::string userName;	
 
@@ -425,7 +425,7 @@ User DatabaseAccess::getUser(int userId)
 	return user;
 }
 
-int DatabaseAccess::countAlbumsOwnedOfUser(const User& user)
+int DatabaseAccess::countAlbumsOwnedOfUser(const User& user) const
 {
 	int recordsNumber = 0;
 
@@ -440,7 +440,7 @@ int DatabaseAccess::countAlbumsOwnedOfUser(const User& user)
 	return recordsNumber;
 }
 
-int DatabaseAccess::countAlbumsTaggedOfUser(const User& user)
+int DatabaseAccess::countAlbumsTaggedOfUser(const User& user) const
 {
 	int recordsNumber = 0;
 
@@ -455,7 +455,7 @@ int DatabaseAccess::countAlbumsTaggedOfUser(const User& user)
 	return recordsNumber;
 }
 
-int DatabaseAccess::countTagsOfUser(const User& user)
+int DatabaseAccess::countTagsOfUser(const User& user) const
 {
 	int recordsNumber = 0;
 
@@ -470,7 +470,7 @@ int DatabaseAccess::countTagsOfUser(const User& user)
 	return recordsNumber;
 }
 
-float DatabaseAccess::averageTagsPerAlbumOfUser(const User& user)
+float DatabaseAccess::averageTagsPerAlbumOfUser(const User& user) const
 {
 	int albumsTaggedCount = countAlbumsTaggedOfUser(user);
 
@@ -481,7 +481,7 @@ float DatabaseAccess::averageTagsPerAlbumOfUser(const User& user)
 	return static_cast<float>(countTagsOfUser(user)) / albumsTaggedCount;
 }
 
-User DatabaseAccess::getTopTaggedUser()
+User DatabaseAccess::getTopTaggedUser() const
 {
 	int mostTags = 0;
 	int currentTags = 0;
@@ -503,7 +503,7 @@ User DatabaseAccess::getTopTaggedUser()
 	return mostTagged;
 }
 
-Picture DatabaseAccess::getTopTaggedPicture()
+Picture DatabaseAccess::getTopTaggedPicture() const
 {
 	int mostTags = 0;
 	int currentTags = 0;
@@ -525,7 +525,7 @@ Picture DatabaseAccess::getTopTaggedPicture()
 	return mostTagged;
 }
 
-std::list<Picture> DatabaseAccess::getTaggedPicturesOfUser(const User& user)
+std::list<Picture> DatabaseAccess::getTaggedPicturesOfUser(const User& user) const
 {
 	std::list<Picture> m_pictures;
 
@@ -555,7 +555,7 @@ std::list<Picture> DatabaseAccess::getTaggedPicturesOfUser(const User& user)
 	return m_pictures;
 }
 
-const std::list<Album> DatabaseAccess::getAlbums()
+const std::list<Album> DatabaseAccess::getAlbums() const
 {
 	std::list<Album> m_albums;
 
@@ -570,7 +570,7 @@ const std::list<Album> DatabaseAccess::getAlbums()
 	return m_albums;
 }
 
-const std::list<Album> DatabaseAccess::getAlbumsOfUser(const User& user)
+const std::list<Album> DatabaseAccess::getAlbumsOfUser(const User& user) const
 {
 	int userId = user.getId();
 	std::list<Album> m_albums;
@@ -621,7 +621,7 @@ void DatabaseAccess::deleteAlbum(const std::string& albumName, int userId)
 	}
 }
 
-bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId)
+bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId) const
 {
 	int count = 0;
 
@@ -636,7 +636,7 @@ bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId)
 	return count > 0;
 }
 
-Album DatabaseAccess::openAlbum(const std::string& albumName)
+Album DatabaseAccess::openAlbum(const std::string& albumName) const
 {
 	std::list<Album> m_albums;	
 
@@ -656,12 +656,12 @@ Album DatabaseAccess::openAlbum(const std::string& albumName)
 	return m_albums.front();
 }
 
-void DatabaseAccess::closeAlbum(Album& pAlbum)
+void DatabaseAccess::closeAlbum(Album& pAlbum) const
 {
 	
 }
 
-void DatabaseAccess::printAlbums()
+void DatabaseAccess::printAlbums() const
 {
 	std::list<Album> m_albums = getAlbums();
 
