@@ -36,6 +36,7 @@ private:
 	void removePictureFromAlbum();
 	void listPicturesInAlbum();
 	void showPicture();
+	void openPicture();
 
 	// tags related
 	void tagUserInPicture();

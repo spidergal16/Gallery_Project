@@ -27,7 +27,7 @@ public:
 	void removePictureFromAlbumByName(const std::string& albumName, const std::string& pictureName) override;
 	void tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
 	void untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
-	void openPicture(int picId, std::string app) const;
+	void openPicture(int picId, std::string app) const override;
 
 	// user related
 	void printUsers() const override;
