@@ -49,7 +49,7 @@ void DatabaseAccess::clear()
 	int res = sqlite3_exec(db, sqlStatement1, nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -62,7 +62,7 @@ const std::list<User> DatabaseAccess::getUsers() const
 	int res = sqlite3_exec(db, selectUsersSql.c_str(), callbackCreateUsers, &m_users, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return m_users;	
@@ -77,7 +77,7 @@ const std::list<Picture> DatabaseAccess::getPictures() const
 	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreatePictures, &m_pictures, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return m_pictures;
@@ -92,7 +92,7 @@ int DatabaseAccess::countTagsOfPicture(const Picture& picture) const
 	int res = sqlite3_exec(db, selectTags.c_str(), countRecords, &recordsNumber, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return recordsNumber;
@@ -247,7 +247,7 @@ std::string DatabaseAccess::getPictureLocation(int picId) const
 	int res = sqlite3_exec(db, selectPic.c_str(), callbackGetLocation, &picLocation, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return picLocation;
@@ -264,7 +264,7 @@ void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const
 	int res = sqlite3_exec(db, getIdStatement.c_str(), getId, &albumId, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	closeAlbum(album);
@@ -281,7 +281,7 @@ void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const
 	res = sqlite3_exec(db, insertStatement.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -296,7 +296,7 @@ void DatabaseAccess::removePictureFromAlbumByName(const std::string& albumName, 
 	int res = sqlite3_exec(db, getIdStatement.c_str(), getId, &albumId, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	closeAlbum(album);
@@ -308,7 +308,7 @@ void DatabaseAccess::removePictureFromAlbumByName(const std::string& albumName, 
 	res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 }
@@ -323,7 +323,7 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 	int res = sqlite3_exec(db, selectAlbumSql.c_str(), getId, &albumId, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = \"" + pictureName + "\" AND ALBUM_ID = " + std::to_string(albumId) + ";";
@@ -331,7 +331,7 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 	res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	// SQL Statement to add a tag
@@ -341,7 +341,7 @@ void DatabaseAccess::tagUserInPicture(const std::string& albumName, const std::s
 	res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -360,7 +360,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	int res = sqlite3_exec(db, selectAlbumSql.c_str(), getId, &albumId, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	std::string selectPicSql = "SELECT ID FROM PICTURES WHERE NAME = \"" + pictureName + "\" AND ALBUM_ID = " + std::to_string(albumId) + ";";
@@ -368,7 +368,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	res = sqlite3_exec(db, selectPicSql.c_str(), getId, &picId, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	std::string deleteSql = "DELETE FROM TAGS WHERE PICTURE_ID = " + std::to_string(picId) + " AND USER_ID = " + std::to_string(userId) + ";";
@@ -376,7 +376,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	res = sqlite3_exec(db, deleteSql.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -431,7 +431,7 @@ void DatabaseAccess::createUser(User& user)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement!");
+		throw std::runtime_error("Error with SQL statement!");
 	}
 
 }
@@ -452,7 +452,7 @@ void DatabaseAccess::deleteUser(const User& user)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -471,14 +471,14 @@ void DatabaseAccess::cleanUserData(const User& user)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	errMessage = nullptr;
 	res = sqlite3_exec(db, sqlStatement2.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -491,7 +491,7 @@ bool DatabaseAccess::doesUserExists(int userId) const
 	int res = sqlite3_exec(db, sqlStatement.c_str(), countRecords, &count, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return count > 0;
@@ -506,7 +506,7 @@ User DatabaseAccess::getUser(int userId) const
 	int res = sqlite3_exec(db, selectUser.c_str(), callbackGetName, &userName, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	User user = User(userId, userName);
@@ -523,7 +523,7 @@ int DatabaseAccess::countAlbumsOwnedOfUser(const User& user) const
 	int res = sqlite3_exec(db, selectAlbums.c_str(), countRecords, &recordsNumber, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return recordsNumber;
@@ -538,7 +538,7 @@ int DatabaseAccess::countAlbumsTaggedOfUser(const User& user) const
 	int res = sqlite3_exec(db, selectTags.c_str(), countRecords, &recordsNumber, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return recordsNumber;
@@ -553,7 +553,7 @@ int DatabaseAccess::countTagsOfUser(const User& user) const
 	int res = sqlite3_exec(db, selectTags.c_str(), countRecords, &recordsNumber, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return recordsNumber;
@@ -623,7 +623,7 @@ std::list<Picture> DatabaseAccess::getTaggedPicturesOfUser(const User& user) con
 	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreatePictures, &m_pictures, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	for (auto it = m_pictures.begin(); it != m_pictures.end(); ++it)
@@ -635,7 +635,7 @@ std::list<Picture> DatabaseAccess::getTaggedPicturesOfUser(const User& user) con
 		res = sqlite3_exec(db, selectPic.c_str(), callbackGetName, &picName, errMessage);
 		if (res != SQLITE_OK)
 		{
-			throw std::exception("Error with SQL statement");
+			throw std::runtime_error("Error with SQL statement");
 		}
 
 		it->setName(picName);
@@ -653,7 +653,7 @@ const std::list<Album> DatabaseAccess::getAlbums() const
 	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateAlbums, &m_albums, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 	
 	return m_albums;
@@ -669,7 +669,7 @@ const std::list<Album> DatabaseAccess::getAlbumsOfUser(const User& user) const
 	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateAlbums, &m_albums, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return m_albums;
@@ -688,7 +688,7 @@ void DatabaseAccess::createAlbum(const Album& album)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -706,7 +706,7 @@ void DatabaseAccess::deleteAlbum(const std::string& albumName, int userId)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -719,7 +719,7 @@ bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId) c
 	int res = sqlite3_exec(db, selectPicSql.c_str(), countRecords, &count, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	return count > 0;
@@ -734,7 +734,7 @@ Album DatabaseAccess::openAlbum(const std::string& albumName) const
 	int res = sqlite3_exec(db, sqlStatement.c_str(), callbackCreateAlbums, &m_albums, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	if (m_albums.empty())
@@ -755,7 +755,7 @@ void DatabaseAccess::printAlbums() const
 	std::list<Album> m_albums = getAlbums();
 
 	if (m_albums.empty()) {
-		throw std::exception("There are no existing albums.");
+		throw std::runtime_error("There are no existing albums.");
 	}
 	std::cout << "Album list:" << std::endl;
 	std::cout << "-----------" << std::endl;
