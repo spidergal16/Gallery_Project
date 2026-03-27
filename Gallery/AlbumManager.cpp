@@ -477,7 +477,8 @@ const std::vector<struct CommandGroup> AlbumManager::m_prompts  = {
 			{ LIST_PICTURES  , "List pictures." },
 			{ TAG_USER		 , "Tag user." },
 			{ UNTAG_USER	 , "Untag user." },
-			{ LIST_TAGS		 , "List tags." }
+			{ LIST_TAGS		 , "List tags." },
+			{ OPEN_PICTURE   , "Open picture in another app." },
 		}
 	},
 	{
