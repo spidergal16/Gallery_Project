@@ -221,7 +221,7 @@ void AlbumManager::openPicture()
 		throw MyException("Error: There is no picture with name <" + picName + ">.\n");
 	}
 
-	int appChoice = atoi(getInputFromConsole("Choose app to open with (1 - paint, 2 - unimplemented): ").c_str());
+	int appChoice = atoi(getInputFromConsole("Choose app to open with (1 - paint, 2 - notepad): ").c_str());
 	if (appChoice != 1 && appChoice != 2)
 	{
 		throw MyException("Invalid choice! choose one of the apps\n");
@@ -239,7 +239,7 @@ void AlbumManager::openPicture()
 
 	else
 	{
-		appStr = "mspaint.exe";
+		appStr = "notepad.exe";
 	}
 
 	m_dataAccess.openPicture(pic.getId(), appStr);
