@@ -69,6 +69,29 @@ Album MemoryAccess::createDummyAlbum(const User& user)
 	return album;
 }
 
+void MemoryAccess::cleanUserData(const User& user)
+{
+	std::list<Album> userAlbums = getAlbumsOfUser(user);
+	std::list<Picture> taggedPictures = getTaggedPicturesOfUser(user);
+
+	for (auto picIt = taggedPictures.begin(); picIt != taggedPictures.end(); ++picIt)
+	{
+		for (auto albumIt = userAlbums.begin(); albumIt != userAlbums.end(); ++albumIt)
+		{
+			std::list<Picture> albumPics = albumIt->getPictures();
+			if (std::count(albumPics.begin(), albumPics.end(), *picIt) > 0)
+			{
+				untagUserInPicture(albumIt->getName(), picIt->getName(), user.getId());
+			}
+		}
+	}
+
+	for (auto it = userAlbums.begin(); it != userAlbums.end(); ++it)
+	{
+		m_albums.erase(it);
+	}
+}
+
 const std::list<Album> MemoryAccess::getAlbums() 
 {
 	return m_albums;
@@ -181,10 +204,11 @@ void MemoryAccess::createUser(User& user)
 
 void MemoryAccess::deleteUser(const User& user)
 {
-	if (doesUserExists(user.getId())) {
-	
+	if (doesUserExists(user.getId())) 
+	{
 		for (auto iter = m_users.begin(); iter != m_users.end(); ++iter) {
 			if (*iter == user) {
+				cleanUserData(*iter);
 				iter = m_users.erase(iter);
 				return;
 			}
