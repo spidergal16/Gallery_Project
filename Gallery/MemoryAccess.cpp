@@ -72,6 +72,19 @@ Album MemoryAccess::createDummyAlbum(const User& user)
 void MemoryAccess::cleanUserData(const User& user)
 {
 	std::list<Album> userAlbums = getAlbumsOfUser(user);
+	std::list<Picture> taggedPictures = getTaggedPicturesOfUser(user);
+
+	for (auto picIt = taggedPictures.begin(); picIt != taggedPictures.end(); ++picIt)
+	{
+		for (auto albumIt = userAlbums.begin(); albumIt != userAlbums.end(); ++albumIt)
+		{
+			std::list<Picture> albumPics = albumIt->getPictures();
+			if (std::count(albumPics.begin(), albumPics.end(), *picIt) > 0)
+			{
+				untagUserInPicture(albumIt->getName(), picIt->getName(), user.getId());
+			}
+		}
+	}
 
 	for (auto it = userAlbums.begin(); it != userAlbums.end(); ++it)
 	{
