@@ -399,7 +399,7 @@ void DatabaseAccess::openPicture(int picId, std::string app) const
 
 	if (!CreateProcessA(NULL, charCommandLine, NULL, NULL, FALSE, 0, NULL, picDir.c_str(), &startupInfo, &processInfo))
 	{
-		std::cerr << "Create process failed!" << GetLastError() << std::endl;
+		throw std::runtime_error("Create process failed!");
 	}
 
 	// Wait for app to close
