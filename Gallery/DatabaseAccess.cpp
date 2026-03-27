@@ -183,6 +183,8 @@ int DatabaseAccess::callbackCreatePictures(void* data, int argc, char** argv, ch
 
 	int id = 0;
 	std::string name;
+	std::string location;
+	std::string date;
 
 	for (i = 0; i < argc; i++)
 	{
@@ -194,10 +196,20 @@ int DatabaseAccess::callbackCreatePictures(void* data, int argc, char** argv, ch
 		else if (std::string(azColName[i]) == "NAME")
 		{
 			name = std::string(argv[i]);
-		}		
+		}
+
+		else if (std::string(azColName[i]) == "LOCATION")
+		{
+			location = std::string(argv[i]);
+		}
+
+		else if (std::string(azColName[i]) == "CREATION_DATE")
+		{
+			date = std::string(argv[i]);
+		}
 	}
 
-	Picture picture = Picture(id, name);
+	Picture picture = Picture(id, name, location, date);	
 
 	((std::list<Picture>*)(data))->push_back(picture);
 
@@ -728,6 +740,7 @@ bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId) c
 Album DatabaseAccess::openAlbum(const std::string& albumName) const
 {
 	std::list<Album> m_albums;	
+	int albumId = 0;
 
 	std::string sqlStatement = "SELECT * FROM ALBUMS WHERE NAME = \"" + albumName + "\";";
 	char** errMessage = nullptr;
@@ -740,6 +753,27 @@ Album DatabaseAccess::openAlbum(const std::string& albumName) const
 	if (m_albums.empty())
 	{
 		throw std::invalid_argument("Album doesn't exist!");
+	}
+
+	errMessage = nullptr;
+	res = sqlite3_exec(db, sqlStatement.c_str(), getId, &albumId, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::runtime_error("Error with SQL statement");
+	}
+
+	std::list<Picture> picturesList;
+	std::string sqlStatement2 = "SELECT * FROM PICTURES WHERE ALBUM_ID = " + std::to_string(albumId) + ";";
+	errMessage = nullptr;
+	res = sqlite3_exec(db, sqlStatement2.c_str(), callbackCreatePictures, &picturesList, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::runtime_error("Error with SQL statement");
+	}
+
+	for (auto it = picturesList.begin(); it != picturesList.end(); ++it)
+	{
+		m_albums.front().addPicture(*it);
 	}
 
 	return m_albums.front();
