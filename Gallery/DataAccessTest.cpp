@@ -14,7 +14,7 @@ int main()
 	Album a2 = Album(2, "album2");
 	Album a3 = Album(3, "album3");
 
-	Picture pic1 = Picture(1, "pic1");
+	Picture pic1 = Picture(1, "pic1", "C:/Users/Cyber_Magshimim/Pictures/Screenshots/ScreenshotPhysicsExperiment.png", "13/02/2023");
 	Picture pic2 = Picture(2, "pic2");
 	Picture pic3 = Picture(3, "pic3");
 	Picture pic4 = Picture(4, "pic4");
@@ -51,12 +51,13 @@ int main()
 		galleryDB.tagUserInPicture("album3", "pic6", 2);
 		galleryDB.tagUserInPicture("album3", "pic6", 1);
 
+		galleryDB.openPicture(1, "mspaint.exe");
+
 		galleryDB.removePictureFromAlbumByName("album3", "pic5");
 		galleryDB.removePictureFromAlbumByName("album3", "pic6");
 
 		galleryDB.deleteAlbum("album3", 3);
-		galleryDB.deleteUser(u3);
-
+		galleryDB.deleteUser(u3);		
 	}
 
 	catch (std::exception& e)

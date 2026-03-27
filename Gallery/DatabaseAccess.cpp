@@ -2,6 +2,7 @@
 #include <string>
 #include <io.h>
 #include <Windows.h>
+#include <cstring>
 
 bool DatabaseAccess::open()
 {	
@@ -206,18 +207,15 @@ int DatabaseAccess::callbackGetName(void* data, int argc, char** argv, char** az
 {
 	int i = 0;
 
+	std::string* resultStr = static_cast<std::string*>(data);
+
 	for (i = 0; i < argc; i++)
 	{
 		if (std::string(azColName[i]) == "NAME")
 		{
-			std::string dataParam = (char*)data;
-
-			dataParam = argv[i];
-
-			std::string((char*)data) = dataParam;
+			*resultStr = argv[i];						
 		}
 	}
-
 
 	return 0;
 }
@@ -226,18 +224,15 @@ int DatabaseAccess::callbackGetLocation(void* data, int argc, char** argv, char*
 {
 	int i = 0;
 
+	std::string* resultStr = static_cast<std::string*>(data);
+
 	for (i = 0; i < argc; i++)
 	{
 		if (std::string(azColName[i]) == "LOCATION")
 		{
-			std::string dataParam = (char*)data;
-
-			dataParam = argv[i];
-
-			std::string((char*)data) = dataParam;
+			*resultStr = argv[i];
 		}
 	}
-
 
 	return 0;
 }
@@ -386,24 +381,28 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 
 void DatabaseAccess::openPicture(int picId, std::string app) const
 {
-	std::string picPath = getPictureLocation(picId);
+	std::string picPath = getPictureLocation(picId);	
 
 	// Get the directory that the picture is located in.
 	int dirEndIndex = picPath.find_last_of('/');
-	std::string picDir = picPath.substr(0, dirEndIndex);
+	std::string picDir = picPath.substr(0, dirEndIndex);	
 
 	STARTUPINFOA startupInfo = { sizeof(startupInfo) };
 	PROCESS_INFORMATION processInfo = { 0 };
 
-	std::string commandLine = app + picPath;
+	std::string commandLine = app + " " + picPath;
 
+	// Create a process for the app
 	char* charCommandLine = new char[commandLine.length() + 1];
-	strcpy_s(charCommandLine, commandLine.length() + 1, commandLine.c_str());
+	strcpy_s(charCommandLine, commandLine.length() + 1, commandLine.c_str());	
 
 	if (!CreateProcessA(NULL, charCommandLine, NULL, NULL, FALSE, 0, NULL, picDir.c_str(), &startupInfo, &processInfo))
 	{
-		std::cerr << "Create process failed!" << std::endl;
+		std::cerr << "Create process failed!" << GetLastError() << std::endl;
 	}
+
+	// Wait for app to close
+	WaitForSingleObject(processInfo.hProcess, INFINITE);
 
 	CloseHandle(processInfo.hProcess);
 	CloseHandle(processInfo.hThread);
