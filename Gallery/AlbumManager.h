@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <vector>
 #include "Constants.h"
+#include "pch.h"
 #include "MemoryAccess.h"
 #include "Album.h"
 

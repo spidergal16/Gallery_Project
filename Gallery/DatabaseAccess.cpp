@@ -1,8 +1,10 @@
 #include "DatabaseAccess.h"
 #include <string>
 #include <io.h>
-#include <Windows.h>
+#include "pch.h"
 #include <cstring>
+
+static HANDLE hChildProc = NULL;
 
 bool DatabaseAccess::open()
 {	
@@ -33,6 +35,8 @@ bool DatabaseAccess::open()
 			return false;
 		}
 	}
+
+	return true;
 }
 
 void DatabaseAccess::close()
@@ -250,6 +254,22 @@ int DatabaseAccess::callbackGetLocation(void* data, int argc, char** argv, char*
 	return 0;
 }
 
+BOOL __stdcall DatabaseAccess::catchCrtlCInt(DWORD ctrlType)
+{
+	if (ctrlType == CTRL_C_EVENT || ctrlType == CTRL_BREAK_EVENT)
+	{
+		if (hChildProc != NULL)
+		{
+			TerminateProcess(hChildProc, 1);
+			std::cout << "Ctrl+c was pressed, exiting the app..." << std::endl;
+		}
+
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
 std::string DatabaseAccess::getPictureLocation(int picId) const
 {
 	std::string picLocation;
@@ -411,11 +431,21 @@ void DatabaseAccess::openPicture(int picId, std::string app) const
 
 	if (!CreateProcessA(NULL, charCommandLine, NULL, NULL, FALSE, 0, NULL, picDir.c_str(), &startupInfo, &processInfo))
 	{
+		delete[] charCommandLine;		
 		throw std::runtime_error("Create process failed!");
 	}
 
+	delete[] charCommandLine;	
+
+	hChildProc = processInfo.hProcess;
+
+	SetConsoleCtrlHandler(catchCrtlCInt, TRUE);
+
 	// Wait for app to close
-	WaitForSingleObject(processInfo.hProcess, INFINITE);
+	WaitForSingleObject(processInfo.hProcess, INFINITE);	
+
+	SetConsoleCtrlHandler(catchCrtlCInt, FALSE);
+	hChildProc = NULL;
 
 	CloseHandle(processInfo.hProcess);
 	CloseHandle(processInfo.hThread);

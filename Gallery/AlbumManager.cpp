@@ -20,6 +20,10 @@ void AlbumManager::executeCommand(CommandType command) {
 	} catch (const std::out_of_range&) {
 			throw MyException("Error: Invalid command[" + std::to_string(command) + "]\n");
 	}
+	catch (const std::exception& e)
+	{
+		std::cerr << e.what() << std::endl;
+	}
 }
 
 void AlbumManager::printHelp() const
@@ -221,7 +225,7 @@ void AlbumManager::openPicture()
 		throw MyException("Error: There is no picture with name <" + picName + ">.\n");
 	}
 
-	int appChoice = atoi(getInputFromConsole("Choose app to open with (1 - paint, 2 - notepad): ").c_str());
+	int appChoice = atoi(getInputFromConsole("Choose app to open with (1 - paint, 2 - notepad++): ").c_str());
 	if (appChoice != 1 && appChoice != 2)
 	{
 		throw MyException("Invalid choice! choose one of the apps\n");
@@ -239,9 +243,9 @@ void AlbumManager::openPicture()
 
 	else
 	{
-		appStr = "notepad.exe";
+		appStr = "C:/Program Files/Notepad++/notepad++.exe";
 	}
-
+	
 	m_dataAccess.openPicture(pic.getId(), appStr);
 }
 
