@@ -68,6 +68,7 @@ private:
 	static int callbackGetName(void* data, int argc, char** argv, char** azColName);
 	static int callbackGetLocation(void* data, int argc, char** argv, char** azColName);
 
+	// Function that catches ctrl+c interrupt
 	static BOOL WINAPI catchCrtlCInt(DWORD ctrlType);
 
 	std::string getPictureLocation(int picId) const;

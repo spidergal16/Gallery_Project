@@ -4,6 +4,7 @@
 #include "pch.h"
 #include <cstring>
 
+// Global static variable for capturing ctrl+c interrupt
 static HANDLE hChildProc = NULL;
 
 bool DatabaseAccess::open()
@@ -160,6 +161,7 @@ int DatabaseAccess::callbackCreateUsers(void* data, int argc, char** argv, char*
 	int id = 0;
 	std::string name;
 
+	// Put the fitting values into id and name.
 	for (i = 0; i < argc; i++)
 	{
 		if (std::string(azColName[i]) == "ID")
@@ -190,6 +192,7 @@ int DatabaseAccess::callbackCreatePictures(void* data, int argc, char** argv, ch
 	std::string location;
 	std::string date;
 
+	// Fill each field with the values
 	for (i = 0; i < argc; i++)
 	{
 		if (std::string(azColName[i]) == "ID")
@@ -431,22 +434,27 @@ void DatabaseAccess::openPicture(int picId, std::string app) const
 
 	if (!CreateProcessA(NULL, charCommandLine, NULL, NULL, FALSE, 0, NULL, picDir.c_str(), &startupInfo, &processInfo))
 	{
+		// Throw error in case of failure, and delete allocated memory
 		delete[] charCommandLine;		
 		throw std::runtime_error("Create process failed!");
 	}
 
+	// Delete allocated memory
 	delete[] charCommandLine;	
 
 	hChildProc = processInfo.hProcess;
 
+	// Set the catch ctrl+c function to active.
 	SetConsoleCtrlHandler(catchCrtlCInt, TRUE);
 
 	// Wait for app to close
 	WaitForSingleObject(processInfo.hProcess, INFINITE);	
 
+	// Disable the ctrl+c implemented function
 	SetConsoleCtrlHandler(catchCrtlCInt, FALSE);
 	hChildProc = NULL;
 
+	// Free the process memory
 	CloseHandle(processInfo.hProcess);
 	CloseHandle(processInfo.hThread);
 }
