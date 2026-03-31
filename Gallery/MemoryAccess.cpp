@@ -6,7 +6,7 @@
 
 
 
-void MemoryAccess::printAlbums() 
+void MemoryAccess::printAlbums() const
 {
 	if(m_albums.empty()) {
 		throw MyException("There are no existing albums.");
@@ -69,35 +69,12 @@ Album MemoryAccess::createDummyAlbum(const User& user)
 	return album;
 }
 
-void MemoryAccess::cleanUserData(const User& user)
-{
-	std::list<Album> userAlbums = getAlbumsOfUser(user);
-	std::list<Picture> taggedPictures = getTaggedPicturesOfUser(user);
-
-	for (auto picIt = taggedPictures.begin(); picIt != taggedPictures.end(); ++picIt)
-	{
-		for (auto albumIt = userAlbums.begin(); albumIt != userAlbums.end(); ++albumIt)
-		{
-			std::list<Picture> albumPics = albumIt->getPictures();
-			if (std::count(albumPics.begin(), albumPics.end(), *picIt) > 0)
-			{
-				untagUserInPicture(albumIt->getName(), picIt->getName(), user.getId());
-			}
-		}
-	}
-
-	for (auto it = userAlbums.begin(); it != userAlbums.end(); ++it)
-	{
-		m_albums.erase(it);
-	}
-}
-
-const std::list<Album> MemoryAccess::getAlbums() 
+const std::list<Album> MemoryAccess::getAlbums() const
 {
 	return m_albums;
 }
 
-const std::list<Album> MemoryAccess::getAlbumsOfUser(const User& user) 
+const std::list<Album> MemoryAccess::getAlbumsOfUser(const User& user) const
 {	
 	std::list<Album> albumsOfUser;
 	for (const auto& album: m_albums) {
@@ -123,7 +100,7 @@ void MemoryAccess::deleteAlbum(const std::string& albumName, int userId)
 	}
 }
 
-bool MemoryAccess::doesAlbumExists(const std::string& albumName, int userId) 
+bool MemoryAccess::doesAlbumExists(const std::string& albumName, int userId) const
 {
 	for (const auto& album: m_albums) {
 		if ( (album.getName() == albumName) && (album.getOwnerId() == userId) ) {
@@ -134,7 +111,7 @@ bool MemoryAccess::doesAlbumExists(const std::string& albumName, int userId)
 	return false;
 }
 
-Album MemoryAccess::openAlbum(const std::string& albumName) 
+Album MemoryAccess::openAlbum(const std::string& albumName) const
 {
 	for (auto& album: m_albums)	{
 		if (albumName == album.getName()) {
@@ -172,13 +149,13 @@ void MemoryAccess::untagUserInPicture(const std::string& albumName, const std::s
 	(*result).untagUserInPicture(userId, pictureName);
 }
 
-void MemoryAccess::closeAlbum(Album& ) 
+void MemoryAccess::closeAlbum(Album& ) const
 {
 	// basically here we would like to delete the allocated memory we got from openAlbum
 }
 
 // ******************* User ******************* 
-void MemoryAccess::printUsers()
+void MemoryAccess::printUsers() const
 {
 	std::cout << "Users list:" << std::endl;
 	std::cout << "-----------" << std::endl;
@@ -187,7 +164,8 @@ void MemoryAccess::printUsers()
 	}
 }
 
-User MemoryAccess::getUser(int userId) {
+User MemoryAccess::getUser(int userId) const
+{
 	for (const auto& user : m_users) {
 		if (user.getId() == userId) {
 			return user;
@@ -216,7 +194,7 @@ void MemoryAccess::deleteUser(const User& user)
 	}
 }
 
-bool MemoryAccess::doesUserExists(int userId) 
+bool MemoryAccess::doesUserExists(int userId) const
 {
 	auto iter = m_users.begin();
 	for (const auto& user : m_users) {
@@ -230,7 +208,7 @@ bool MemoryAccess::doesUserExists(int userId)
 
 
 // user statistics
-int MemoryAccess::countAlbumsOwnedOfUser(const User& user) 
+int MemoryAccess::countAlbumsOwnedOfUser(const User& user) const
 {
 	int albumsCount = 0;
 
@@ -243,7 +221,7 @@ int MemoryAccess::countAlbumsOwnedOfUser(const User& user)
 	return albumsCount;
 }
 
-int MemoryAccess::countAlbumsTaggedOfUser(const User& user) 
+int MemoryAccess::countAlbumsTaggedOfUser(const User& user) const
 {
 	int albumsCount = 0;
 
@@ -261,7 +239,7 @@ int MemoryAccess::countAlbumsTaggedOfUser(const User& user)
 	return albumsCount;
 }
 
-int MemoryAccess::countTagsOfUser(const User& user) 
+int MemoryAccess::countTagsOfUser(const User& user) const
 {
 	int tagsCount = 0;
 
@@ -278,7 +256,7 @@ int MemoryAccess::countTagsOfUser(const User& user)
 	return tagsCount;
 }
 
-float MemoryAccess::averageTagsPerAlbumOfUser(const User& user) 
+float MemoryAccess::averageTagsPerAlbumOfUser(const User& user) const
 {
 	int albumsTaggedCount = countAlbumsTaggedOfUser(user);
 
@@ -289,7 +267,7 @@ float MemoryAccess::averageTagsPerAlbumOfUser(const User& user)
 	return static_cast<float>(countTagsOfUser(user)) / albumsTaggedCount;
 }
 
-User MemoryAccess::getTopTaggedUser()
+User MemoryAccess::getTopTaggedUser() const
 {
 	std::map<int, int> userTagsCountMap;
 
@@ -328,7 +306,7 @@ User MemoryAccess::getTopTaggedUser()
 	return getUser(topTaggedUser);
 }
 
-Picture MemoryAccess::getTopTaggedPicture()
+Picture MemoryAccess::getTopTaggedPicture() const
 {
 	int currentMax = -1;
 	const Picture* mostTaggedPic = nullptr;
@@ -354,7 +332,7 @@ Picture MemoryAccess::getTopTaggedPicture()
 	return *mostTaggedPic;	
 }
 
-std::list<Picture> MemoryAccess::getTaggedPicturesOfUser(const User& user)
+std::list<Picture> MemoryAccess::getTaggedPicturesOfUser(const User& user) const
 {
 	std::list<Picture> pictures;
 

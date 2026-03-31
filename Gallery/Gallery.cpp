@@ -2,6 +2,7 @@
 #include <string>
 #include <ctime>
 #include "MemoryAccess.h"
+#include "DatabaseAccess.h"
 #include "AlbumManager.h"
 
 
@@ -39,7 +40,7 @@ void printNameSign()
 int main(void)
 {
 	// initialization data access
-	MemoryAccess dataAccess;
+	DatabaseAccess dataAccess;
 
 	// initialize album manager
 	AlbumManager albumManager(dataAccess);
@@ -61,6 +62,6 @@ int main(void)
 		}
 	} 
 	while (true);
+
+	return 0;
 }
-
-
