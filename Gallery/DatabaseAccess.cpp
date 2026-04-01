@@ -174,7 +174,6 @@ int DatabaseAccess::callbackCreateUsers(void* data, int argc, char** argv, char*
 		{
 			name = std::string(argv[i]);
 		}		
-		
 	}
 
 	User user = User(id, name);
