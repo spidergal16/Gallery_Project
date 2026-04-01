@@ -41,6 +41,7 @@ int main(void)
 {
 	// initialization data access
 	DatabaseAccess dataAccess;
+	dataAccess.open();
 
 	// initialize album manager
 	AlbumManager albumManager(dataAccess);
@@ -63,5 +64,6 @@ int main(void)
 	} 
 	while (true);
 
+	dataAccess.close();
 	return 0;
 }
