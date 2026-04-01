@@ -3,6 +3,7 @@
 #include <io.h>
 #include "pch.h"
 #include <cstring>
+#include <filesystem>
 
 // Global static variable for capturing ctrl+c interrupt
 static HANDLE hChildProc = NULL;
@@ -432,6 +433,10 @@ void DatabaseAccess::openPicture(int picId, std::string app) const
 	char* charCommandLine = new char[commandLine.length() + 1];
 	strcpy_s(charCommandLine, commandLine.length() + 1, commandLine.c_str());	
 
+	std::filesystem::path picFilePath = picPath;
+
+	auto lastModified = std::filesystem::last_write_time(picFilePath);
+
 	if (!CreateProcessA(NULL, charCommandLine, NULL, NULL, FALSE, 0, NULL, picDir.c_str(), &startupInfo, &processInfo))
 	{
 		// Throw error in case of failure, and delete allocated memory
@@ -453,6 +458,13 @@ void DatabaseAccess::openPicture(int picId, std::string app) const
 	// Disable the ctrl+c implemented function
 	SetConsoleCtrlHandler(catchCrtlCInt, FALSE);
 	hChildProc = NULL;
+
+	// Check if the file was modified in the external app.
+	auto newModified = std::filesystem::last_write_time(picFilePath);
+	if (newModified != lastModified)
+	{
+		std::cout << "File was modified in the external app." << std::endl;
+	}
 
 	// Free the process memory
 	CloseHandle(processInfo.hProcess);
