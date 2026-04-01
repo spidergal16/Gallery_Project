@@ -73,6 +73,8 @@ private:
 
 	std::string getPictureLocation(int picId) const;
 
+	static void changeFileAttributes(const std::string& filePath);
+
 	Album createDummyAlbum(const User& user);
 	void cleanUserData(const User& user);
 };

@@ -288,6 +288,53 @@ std::string DatabaseAccess::getPictureLocation(int picId) const
 	return picLocation;
 }
 
+void DatabaseAccess::changeFileAttributes(const std::string& filePath)
+{
+	bool fileIsReadOnly = false;
+	DWORD currentAttributes = GetFileAttributesA(filePath.c_str());
+
+	if (currentAttributes == INVALID_FILE_ATTRIBUTES)
+	{
+		throw std::runtime_error("Invalid file attributes!");
+	}
+
+	if (currentAttributes & FILE_ATTRIBUTE_READONLY)
+	{
+		fileIsReadOnly = true;
+	}
+
+	if (fileIsReadOnly)
+	{
+		DWORD newAttributes = currentAttributes | FILE_ATTRIBUTE_READONLY;
+
+		if (!SetFileAttributesA(filePath.c_str(), newAttributes))
+		{
+			throw std::runtime_error("Error while setting file attributes!");
+		}
+
+		else
+		{
+			std::cout << "The picture is now readOnly" << std::endl;
+		}
+	}
+
+	else
+	{
+		DWORD newAttributes = currentAttributes & (~FILE_ATTRIBUTE_READONLY);
+
+		if (!SetFileAttributesA(filePath.c_str(), newAttributes))
+		{
+			throw std::runtime_error("Error while setting file attributes!");
+		}
+
+		else
+		{
+			std::cout << "The picture is no longer readOnly" << std::endl;
+		}
+	}
+	
+}
+
 void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const Picture& picture)
 {
 	// Get album id
