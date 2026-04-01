@@ -38,6 +38,7 @@ private:
 	void listPicturesInAlbum();
 	void showPicture();
 	void openPicture();
+	void changePicturePermission();
 
 	// tags related
 	void tagUserInPicture();
