@@ -1,6 +1,12 @@
 #include "DatabaseAccess.h"
 #include <string>
 #include <io.h>
+#include "pch.h"
+#include <cstring>
+#include <filesystem>
+
+// Global static variable for capturing ctrl+c interrupt
+static HANDLE hChildProc = NULL;
 
 bool DatabaseAccess::open()
 {	
@@ -31,6 +37,8 @@ bool DatabaseAccess::open()
 			return false;
 		}
 	}
+
+	return true;
 }
 
 void DatabaseAccess::close()
@@ -154,9 +162,9 @@ int DatabaseAccess::callbackCreateUsers(void* data, int argc, char** argv, char*
 	int id = 0;
 	std::string name;
 
+	// Put the fitting values into id and name.
 	for (i = 0; i < argc; i++)
 	{
-
 		if (std::string(azColName[i]) == "ID")
 		{
 			id = atoi(argv[i]);
@@ -181,7 +189,10 @@ int DatabaseAccess::callbackCreatePictures(void* data, int argc, char** argv, ch
 
 	int id = 0;
 	std::string name;
+	std::string location;
+	std::string date;
 
+	// Fill each field with the values
 	for (i = 0; i < argc; i++)
 	{
 		if (std::string(azColName[i]) == "ID")
@@ -193,9 +204,19 @@ int DatabaseAccess::callbackCreatePictures(void* data, int argc, char** argv, ch
 		{
 			name = std::string(argv[i]);
 		}
+
+		else if (std::string(azColName[i]) == "LOCATION")
+		{
+			location = std::string(argv[i]);
+		}
+
+		else if (std::string(azColName[i]) == "CREATION_DATE")
+		{
+			date = std::string(argv[i]);
+		}
 	}
 
-	Picture picture = Picture(id, name);
+	Picture picture = Picture(id, name, location, date);	
 
 	((std::list<Picture>*)(data))->push_back(picture);
 
@@ -212,11 +233,103 @@ int DatabaseAccess::callbackGetName(void* data, int argc, char** argv, char** az
 	{
 		if (std::string(azColName[i]) == "NAME")
 		{
+			*resultStr = argv[i];						
+		}
+	}
+
+	return 0;
+}
+
+int DatabaseAccess::callbackGetLocation(void* data, int argc, char** argv, char** azColName)
+{
+	int i = 0;
+
+	std::string* resultStr = static_cast<std::string*>(data);
+
+	for (i = 0; i < argc; i++)
+	{
+		if (std::string(azColName[i]) == "LOCATION")
+		{
 			*resultStr = argv[i];
 		}
 	}
 
 	return 0;
+}
+
+BOOL __stdcall DatabaseAccess::catchCrtlCInt(DWORD ctrlType)
+{
+	if (ctrlType == CTRL_C_EVENT || ctrlType == CTRL_BREAK_EVENT)
+	{
+		if (hChildProc != NULL)
+		{
+			TerminateProcess(hChildProc, 1);
+			std::cout << "Ctrl+c was pressed, exiting the app..." << std::endl;
+		}
+
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+std::string DatabaseAccess::getPictureLocation(int picId) const
+{
+	std::string picLocation;
+
+	std::string selectPic = "SELECT LOCATION FROM PICTURES WHERE ID = " + std::to_string(picId) + ";";
+	char** errMessage = nullptr;
+	int res = sqlite3_exec(db, selectPic.c_str(), callbackGetLocation, &picLocation, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::runtime_error("Error with SQL statement");
+	}
+
+	return picLocation;
+}
+
+void DatabaseAccess::changeFileAttributes(const std::string& filePath)
+{
+	bool fileIsReadOnly = false;
+	DWORD currentAttributes = GetFileAttributesA(filePath.c_str());
+
+	if (currentAttributes == INVALID_FILE_ATTRIBUTES)
+	{
+		throw std::runtime_error("Invalid file attributes!");
+	}
+
+	fileIsReadOnly = currentAttributes & FILE_ATTRIBUTE_READONLY;
+
+	if (!fileIsReadOnly)
+	{
+		DWORD newAttributes = currentAttributes | FILE_ATTRIBUTE_READONLY;
+
+		if (!SetFileAttributesA(filePath.c_str(), newAttributes))
+		{
+			throw std::runtime_error("Error while setting file attributes!");
+		}
+
+		else
+		{
+			std::cout << "The picture is now readOnly" << std::endl;
+		}
+	}
+
+	else
+	{
+		DWORD newAttributes = currentAttributes & (~FILE_ATTRIBUTE_READONLY);
+
+		if (!SetFileAttributesA(filePath.c_str(), newAttributes))
+		{
+			throw std::runtime_error("Error while setting file attributes!");
+		}
+
+		else
+		{
+			std::cout << "The picture is no longer readOnly" << std::endl;
+		}
+	}
+	
 }
 
 void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const Picture& picture)
@@ -346,6 +459,68 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	}
 }
 
+void DatabaseAccess::openPicture(int picId, const std::string& app) const
+{
+	std::string picPath = getPictureLocation(picId);	
+
+	// Get the directory that the picture is located in.
+	int dirEndIndex = picPath.find_last_of('/');
+	std::string picDir = picPath.substr(0, dirEndIndex);	
+
+	STARTUPINFOA startupInfo = { sizeof(startupInfo) };
+	PROCESS_INFORMATION processInfo = { 0 };
+
+	std::string commandLine = app + " " + picPath;
+
+	// Create a process for the app
+	char* charCommandLine = new char[commandLine.length() + 1];
+	strcpy_s(charCommandLine, commandLine.length() + 1, commandLine.c_str());	
+
+	std::filesystem::path picFilePath = picPath;
+
+	auto lastModified = std::filesystem::last_write_time(picFilePath);
+
+	if (!CreateProcessA(NULL, charCommandLine, NULL, NULL, FALSE, 0, NULL, picDir.c_str(), &startupInfo, &processInfo))
+	{
+		// Throw error in case of failure, and delete allocated memory
+		delete[] charCommandLine;		
+		throw std::runtime_error("Create process failed!");
+	}
+
+	// Delete allocated memory
+	delete[] charCommandLine;	
+
+	hChildProc = processInfo.hProcess;
+
+	// Set the catch ctrl+c function to active.
+	SetConsoleCtrlHandler(catchCrtlCInt, TRUE);
+
+	// Wait for app to close
+	WaitForSingleObject(processInfo.hProcess, INFINITE);	
+
+	// Disable the ctrl+c implemented function
+	SetConsoleCtrlHandler(catchCrtlCInt, FALSE);
+	hChildProc = NULL;
+
+	// Check if the file was modified in the external app.
+	auto newModified = std::filesystem::last_write_time(picFilePath);
+	if (newModified != lastModified)
+	{
+		std::cout << "File was modified in the external app." << std::endl;
+	}
+
+	// Free the process memory
+	CloseHandle(processInfo.hProcess);
+	CloseHandle(processInfo.hThread);
+}
+
+void DatabaseAccess::changePicturePermission(int picId) const
+{
+	std::string picPath = getPictureLocation(picId);
+
+	changeFileAttributes(picPath);
+}
+
 void DatabaseAccess::printUsers() const
 {
 	std::list<User> m_users = getUsers();
@@ -408,14 +583,14 @@ void DatabaseAccess::cleanUserData(const User& user)
 	int res = sqlite3_exec(db, sqlStatement1.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 
 	errMessage = nullptr;
 	res = sqlite3_exec(db, sqlStatement2.c_str(), nullptr, nullptr, errMessage);
 	if (res != SQLITE_OK)
 	{
-		throw std::exception("Error with SQL statement");
+		throw std::runtime_error("Error with SQL statement");
 	}
 }
 
@@ -585,7 +760,7 @@ const std::list<Album> DatabaseAccess::getAlbums() const
 {
 	std::list<Album> m_albums;
 
-	std::string selectPicSql = "SELECT * FROM ALBUMS;";
+	std::string selectPicSql = "SELECT * FROM ALBUMS WHERE ID IS NOT NULL;";
 	char** errMessage = nullptr;
 	int res = sqlite3_exec(db, selectPicSql.c_str(), callbackCreateAlbums, &m_albums, errMessage);
 	if (res != SQLITE_OK)
@@ -665,6 +840,7 @@ bool DatabaseAccess::doesAlbumExists(const std::string& albumName, int userId) c
 Album DatabaseAccess::openAlbum(const std::string& albumName) const
 {
 	std::list<Album> m_albums;	
+	int albumId = 0;
 
 	std::string sqlStatement = "SELECT * FROM ALBUMS WHERE NAME = \"" + albumName + "\";";
 	char** errMessage = nullptr;
@@ -677,6 +853,27 @@ Album DatabaseAccess::openAlbum(const std::string& albumName) const
 	if (m_albums.empty())
 	{
 		throw std::invalid_argument("Album doesn't exist!");
+	}
+
+	errMessage = nullptr;
+	res = sqlite3_exec(db, sqlStatement.c_str(), getId, &albumId, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::runtime_error("Error with SQL statement");
+	}
+
+	std::list<Picture> picturesList;
+	std::string sqlStatement2 = "SELECT * FROM PICTURES WHERE ALBUM_ID = " + std::to_string(albumId) + ";";
+	errMessage = nullptr;
+	res = sqlite3_exec(db, sqlStatement2.c_str(), callbackCreatePictures, &picturesList, errMessage);
+	if (res != SQLITE_OK)
+	{
+		throw std::runtime_error("Error with SQL statement");
+	}
+
+	for (auto it = picturesList.begin(); it != picturesList.end(); ++it)
+	{
+		m_albums.front().addPicture(*it);
 	}
 
 	return m_albums.front();
