@@ -92,7 +92,7 @@ void MemoryAccess::cleanUserData(const User& user)
 	}
 }
 
-const std::list<Album> MemoryAccess::getAlbums() 
+const std::list<Album> MemoryAccess::getAlbums() const
 {
 	return m_albums;
 }
