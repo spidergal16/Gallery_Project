@@ -249,6 +249,23 @@ void AlbumManager::openPicture()
 	m_dataAccess.openPicture(pic.getId(), appStr);
 }
 
+void AlbumManager::changePicturePermission()
+{
+	refreshOpenAlbum();
+
+	std::string picName = getInputFromConsole("Enter picture name: ");
+	if (!m_openAlbum.doesPictureExists(picName)) {
+		throw MyException("Error: There is no picture with name <" + picName + ">.\n");
+	}
+
+	auto pic = m_openAlbum.getPicture(picName);
+	if (!fileExistsOnDisk(pic.getPath())) {
+		throw MyException("Error: Can't open <" + picName + "> since it doesnt exist on disk.\n");
+	}
+
+	m_dataAccess.changePicturePermission(pic.getId());
+}
+
 void AlbumManager::tagUserInPicture()
 {
 	refreshOpenAlbum();
@@ -483,6 +500,7 @@ const std::vector<struct CommandGroup> AlbumManager::m_prompts  = {
 			{ UNTAG_USER	 , "Untag user." },
 			{ LIST_TAGS		 , "List tags." },
 			{ OPEN_PICTURE   , "Open picture in another app." },
+			{ CHANGE_PICTURE_PERMISSION, "Enable/Disable readOnly permissions for a picture."},
 		}
 	},
 	{
@@ -533,6 +551,7 @@ const std::map<CommandType, AlbumManager::handler_func_t> AlbumManager::m_comman
 	{ TOP_TAGGED_PICTURE, &AlbumManager::topTaggedPicture },
 	{ PICTURES_TAGGED_USER, &AlbumManager::picturesTaggedUser },
 	{ OPEN_PICTURE, &AlbumManager::openPicture},
+	{ CHANGE_PICTURE_PERMISSION, &AlbumManager::changePicturePermission},
 	{ HELP, &AlbumManager::help },
 	{ EXIT, &AlbumManager::exit }
 };

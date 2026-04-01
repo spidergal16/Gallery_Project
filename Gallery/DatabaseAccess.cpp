@@ -298,12 +298,9 @@ void DatabaseAccess::changeFileAttributes(const std::string& filePath)
 		throw std::runtime_error("Invalid file attributes!");
 	}
 
-	if (currentAttributes & FILE_ATTRIBUTE_READONLY)
-	{
-		fileIsReadOnly = true;
-	}
+	fileIsReadOnly = currentAttributes & FILE_ATTRIBUTE_READONLY;
 
-	if (fileIsReadOnly)
+	if (!fileIsReadOnly)
 	{
 		DWORD newAttributes = currentAttributes | FILE_ATTRIBUTE_READONLY;
 
@@ -462,7 +459,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	}
 }
 
-void DatabaseAccess::openPicture(int picId, std::string app) const
+void DatabaseAccess::openPicture(int picId, const std::string& app) const
 {
 	std::string picPath = getPictureLocation(picId);	
 
@@ -504,6 +501,13 @@ void DatabaseAccess::openPicture(int picId, std::string app) const
 	// Free the process memory
 	CloseHandle(processInfo.hProcess);
 	CloseHandle(processInfo.hThread);
+}
+
+void DatabaseAccess::changePicturePermission(int picId) const
+{
+	std::string picPath = getPictureLocation(picId);
+
+	changeFileAttributes(picPath);
 }
 
 void DatabaseAccess::printUsers() const

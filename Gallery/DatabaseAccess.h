@@ -27,7 +27,8 @@ public:
 	void removePictureFromAlbumByName(const std::string& albumName, const std::string& pictureName) override;
 	void tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
 	void untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
-	void openPicture(int picId, std::string app) const override;
+	void openPicture(int picId, const std::string& app) const override;
+	void changePicturePermission(int picId) const override; // Function that changes the picturese permissions
 
 	// user related
 	void printUsers() const override;
@@ -73,6 +74,7 @@ private:
 
 	std::string getPictureLocation(int picId) const;
 
+	// Enable/disable readonly file attribute
 	static void changeFileAttributes(const std::string& filePath);
 
 	Album createDummyAlbum(const User& user);
