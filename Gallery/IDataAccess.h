@@ -2,6 +2,7 @@
 #include <list>
 #include "Album.h"
 #include "User.h"
+#include "pch.h"
 
 class IDataAccess
 {
@@ -23,6 +24,7 @@ public:
 	virtual void removePictureFromAlbumByName(const std::string& albumName, const std::string& pictureName) = 0;
 	virtual void tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) = 0;
 	virtual void untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) = 0;
+	virtual void openPicture(int picId, std::string app) const = 0;
 
 	// user related
 	virtual void printUsers() const = 0;

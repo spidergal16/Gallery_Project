@@ -94,6 +94,7 @@
     <ClInclude Include="MemoryAccess.h" />
     <ClInclude Include="Constants.h" />
     <ClInclude Include="MyException.h" />
+    <ClInclude Include="pch.h" />
     <ClInclude Include="Picture.h" />
     <ClInclude Include="sqlite3.h" />
     <ClInclude Include="User.h" />
