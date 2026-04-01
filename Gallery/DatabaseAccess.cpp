@@ -289,6 +289,50 @@ std::string DatabaseAccess::getPictureLocation(int picId) const
 	return picLocation;
 }
 
+void DatabaseAccess::changeFileAttributes(const std::string& filePath)
+{
+	bool fileIsReadOnly = false;
+	DWORD currentAttributes = GetFileAttributesA(filePath.c_str());
+
+	if (currentAttributes == INVALID_FILE_ATTRIBUTES)
+	{
+		throw std::runtime_error("Invalid file attributes!");
+	}
+
+	fileIsReadOnly = currentAttributes & FILE_ATTRIBUTE_READONLY;
+
+	if (!fileIsReadOnly)
+	{
+		DWORD newAttributes = currentAttributes | FILE_ATTRIBUTE_READONLY;
+
+		if (!SetFileAttributesA(filePath.c_str(), newAttributes))
+		{
+			throw std::runtime_error("Error while setting file attributes!");
+		}
+
+		else
+		{
+			std::cout << "The picture is now readOnly" << std::endl;
+		}
+	}
+
+	else
+	{
+		DWORD newAttributes = currentAttributes & (~FILE_ATTRIBUTE_READONLY);
+
+		if (!SetFileAttributesA(filePath.c_str(), newAttributes))
+		{
+			throw std::runtime_error("Error while setting file attributes!");
+		}
+
+		else
+		{
+			std::cout << "The picture is no longer readOnly" << std::endl;
+		}
+	}
+	
+}
+
 void DatabaseAccess::addPictureToAlbumByName(const std::string& albumName, const Picture& picture)
 {
 	// Get album id
@@ -416,7 +460,7 @@ void DatabaseAccess::untagUserInPicture(const std::string& albumName, const std:
 	}
 }
 
-void DatabaseAccess::openPicture(int picId, std::string app) const
+void DatabaseAccess::openPicture(int picId, const std::string& app) const
 {
 	std::string picPath = getPictureLocation(picId);	
 
@@ -469,6 +513,13 @@ void DatabaseAccess::openPicture(int picId, std::string app) const
 	// Free the process memory
 	CloseHandle(processInfo.hProcess);
 	CloseHandle(processInfo.hThread);
+}
+
+void DatabaseAccess::changePicturePermission(int picId) const
+{
+	std::string picPath = getPictureLocation(picId);
+
+	changeFileAttributes(picPath);
 }
 
 void DatabaseAccess::printUsers() const
