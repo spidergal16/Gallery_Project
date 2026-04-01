@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <vector>
 #include "Constants.h"
+#include "pch.h"
 #include "MemoryAccess.h"
 #include "Album.h"
 
@@ -36,6 +37,7 @@ private:
 	void removePictureFromAlbum();
 	void listPicturesInAlbum();
 	void showPicture();
+	void openPicture();
 
 	// tags related
 	void tagUserInPicture();

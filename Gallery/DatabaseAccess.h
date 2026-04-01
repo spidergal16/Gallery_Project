@@ -27,6 +27,7 @@ public:
 	void removePictureFromAlbumByName(const std::string& albumName, const std::string& pictureName) override;
 	void tagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
 	void untagUserInPicture(const std::string& albumName, const std::string& pictureName, int userId) override;
+	void openPicture(int picId, std::string app) const override;
 
 	// user related
 	void printUsers() const override;
@@ -47,7 +48,7 @@ public:
 	std::list<Picture> getTaggedPicturesOfUser(const User& user) const override;
 
 	bool open() override;
-	void close() override ;
+	void close() override;
 	void clear() override;
 
 private:
@@ -65,6 +66,12 @@ private:
 	static int callbackCreateUsers(void* data, int argc, char** argv, char** azColName);
 	static int callbackCreatePictures(void* data, int argc, char** argv, char** azColName);
 	static int callbackGetName(void* data, int argc, char** argv, char** azColName);
+	static int callbackGetLocation(void* data, int argc, char** argv, char** azColName);
+
+	// Function that catches ctrl+c interrupt
+	static BOOL WINAPI catchCrtlCInt(DWORD ctrlType);
+
+	std::string getPictureLocation(int picId) const;
 
 	Album createDummyAlbum(const User& user);
 	void cleanUserData(const User& user);

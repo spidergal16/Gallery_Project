@@ -3,6 +3,7 @@
 #include "Constants.h"
 #include "MyException.h"
 #include "AlbumNotOpenException.h"
+#include "DatabaseAccess.h"
 
 
 AlbumManager::AlbumManager(IDataAccess& dataAccess) :
@@ -18,6 +19,10 @@ void AlbumManager::executeCommand(CommandType command) {
 		(this->*handler)();
 	} catch (const std::out_of_range&) {
 			throw MyException("Error: Invalid command[" + std::to_string(command) + "]\n");
+	}
+	catch (const std::exception& e)
+	{
+		std::cerr << e.what() << std::endl;
 	}
 }
 
@@ -207,6 +212,41 @@ void AlbumManager::showPicture()
 	// Can lead to privileges escalation
 	// You will replace it on WinApi Lab(bonus)
 	system(pic.getPath().c_str()); 
+}
+
+void AlbumManager::openPicture()
+{
+	refreshOpenAlbum();
+
+	std::string appStr;
+
+	std::string picName = getInputFromConsole("Enter picture name: ");
+	if (!m_openAlbum.doesPictureExists(picName)) {
+		throw MyException("Error: There is no picture with name <" + picName + ">.\n");
+	}
+
+	int appChoice = atoi(getInputFromConsole("Choose app to open with (1 - paint, 2 - notepad++): ").c_str());
+	if (appChoice != 1 && appChoice != 2)
+	{
+		throw MyException("Invalid choice! choose one of the apps\n");
+	}
+
+	auto pic = m_openAlbum.getPicture(picName);
+	if (!fileExistsOnDisk(pic.getPath())) {
+		throw MyException("Error: Can't open <" + picName + "> since it doesnt exist on disk.\n");
+	}
+
+	if (appChoice == 1)
+	{
+		appStr = "mspaint.exe";
+	}
+
+	else
+	{
+		appStr = "C:/Program Files/Notepad++/notepad++.exe";
+	}
+	
+	m_dataAccess.openPicture(pic.getId(), appStr);
 }
 
 void AlbumManager::tagUserInPicture()
@@ -441,7 +481,8 @@ const std::vector<struct CommandGroup> AlbumManager::m_prompts  = {
 			{ LIST_PICTURES  , "List pictures." },
 			{ TAG_USER		 , "Tag user." },
 			{ UNTAG_USER	 , "Untag user." },
-			{ LIST_TAGS		 , "List tags." }
+			{ LIST_TAGS		 , "List tags." },
+			{ OPEN_PICTURE   , "Open picture in another app." },
 		}
 	},
 	{
@@ -491,6 +532,7 @@ const std::map<CommandType, AlbumManager::handler_func_t> AlbumManager::m_comman
 	{ TOP_TAGGED_USER, &AlbumManager::topTaggedUser },
 	{ TOP_TAGGED_PICTURE, &AlbumManager::topTaggedPicture },
 	{ PICTURES_TAGGED_USER, &AlbumManager::picturesTaggedUser },
+	{ OPEN_PICTURE, &AlbumManager::openPicture},
 	{ HELP, &AlbumManager::help },
 	{ EXIT, &AlbumManager::exit }
 };
