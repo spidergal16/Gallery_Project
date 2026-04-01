@@ -74,7 +74,7 @@ void MemoryAccess::cleanUserData(const User& user)
 	std::list<Album> userAlbums = getAlbumsOfUser(user);
 	std::list<Picture> taggedPictures = getTaggedPicturesOfUser(user);
 
-	for (auto picIt = taggedPictures.begin(); picIt != taggedPictures.end(); ++picIt)
+	for (auto picIt = taggedPictures.begin(); picIt != taggedPictures.end(); ++picIt) // Clean tags of user
 	{
 		for (auto albumIt = userAlbums.begin(); albumIt != userAlbums.end(); ++albumIt)
 		{
